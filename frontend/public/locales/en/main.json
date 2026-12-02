@@ -1,0 +1,19 @@
+{
+  "welcome": {
+    "welcome-to": "Welcome to ",
+    "natural-lifecycle": "The natural lifecycle of a musical score"
+  },
+  "skore": {
+    "score": "Score",
+    "keep": "Keep",
+    "organize": "Organize",
+    "remark": "Remark",
+    "exchange": "Exchange",
+    "score-t": "The musical score is the central object of the application.",
+    "keep-t": "scores safely in a personal library, either locally or through the web.",
+    "organize-t": "scores by composer, title, category, tags, and other relevant information.",
+    "remark-t": "Annotate scores with personal or shared remarks, instructions, highlights, and other visual annotations.",
+    "exchange-t": "and distribute scores between users, groups, and directors, with global or user-specific annotations."
+  },
+  "flow": "The natural flow"
+}

@@ -4,6 +4,7 @@ import AvatarMenu from './AvatarMenu';
 import { User } from 'lucide-react';
 import { PanelLeftOpen } from 'lucide-react';
 import { VERSION } from '../config/ui';
+import { useTranslation } from 'react-i18next';
 
 type TopNavbarProps = {
   isOpen: boolean;
@@ -13,6 +14,7 @@ type TopNavbarProps = {
 export default function TopNavbar({ isOpen, setIsOpen }: TopNavbarProps) {
   const { isAuthenticated } = useAuth();
 
+  const { t } = useTranslation('common');
   return (
     <div className="flex items-center justify-between px-4 h-full">
       {/* Left-hand group: Sidebar button + Logo */}
@@ -22,7 +24,7 @@ export default function TopNavbar({ isOpen, setIsOpen }: TopNavbarProps) {
             type="button"
             onClick={() => setIsOpen(true)}
             className="text-slate-400 hover:text-indigo-500 transition-colors duration-200 p-2 rounded-full hover:bg-slate-100"
-            title="Open sidebar"
+            title={t('buttons.open-sidebar')}
           >
             <PanelLeftOpen className="w-5 h-5" />
           </button>
@@ -43,7 +45,7 @@ export default function TopNavbar({ isOpen, setIsOpen }: TopNavbarProps) {
           <Link
             to="/login"
             className="text-slate-400 hover:text-indigo-500 transition-colors duration-200 p-2 rounded-full hover:bg-slate-100"
-            title="Sign in"
+            title={t('buttons.sign-in')}
           >
             <User className="w-6 h-6" />
           </Link>

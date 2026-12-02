@@ -10,12 +10,15 @@ gorm
 Gunicorn
 healthcheck
 Inkscape
+Kellermann
+Klugesherz
 logfile
 mailpit
 microservices
 NTFS
 setlog
 setuptools
+skore
 Skoreflow
 Sonate
 subfolders

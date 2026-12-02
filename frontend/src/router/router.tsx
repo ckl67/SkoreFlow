@@ -2,6 +2,20 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import MainLayout from '../layouts/MainLayout';
 
+import { LocalizedLegalPage } from '../pages/legal/LocalizedLegalPage';
+
+import CopyrightPolicyEn from '../pages/legal/en/CopyrightPolicyPage';
+import LegalNoticeEn from '../pages/legal/en/LegalNoticePage';
+import PrivacyPolicyEn from '../pages/legal/en/PrivacyPolicyPage';
+import SoftwareLicenseEn from '../pages/legal/en/SoftwareLicensePage';
+import TermsOfUseEn from '../pages/legal/en/TermsOfUsePage';
+
+import CopyrightPolicyFr from '../pages/legal/fr/CopyrightPolicyPage';
+import LegalNoticeFr from '../pages/legal/fr/LegalNoticePage';
+import PrivacyPolicyFr from '../pages/legal/fr/PrivacyPolicyPage';
+import SoftwareLicenseFr from '../pages/legal/fr/SoftwareLicensePage';
+import TermsOfUseFr from '../pages/legal/fr/TermsOfUsePage';
+
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import MePage from '../pages/users/MePage';
@@ -40,6 +54,53 @@ export const router = createBrowserRouter([
       // Public routes
       { path: '/', element: <MainPage /> },
       { path: '/login', element: <LoginPage /> },
+
+      {
+        path: '/copyright',
+        element: (
+          <LocalizedLegalPage
+            en={CopyrightPolicyEn}
+            fr={CopyrightPolicyFr}
+          />
+        ),
+      },
+
+      {
+        path: '/legal',
+        element: (
+          <LocalizedLegalPage
+            en={LegalNoticeEn}
+            fr={LegalNoticeFr}
+          />
+        ),
+      },
+      {
+        path: '/privacy',
+        element: (
+          <LocalizedLegalPage
+            en={PrivacyPolicyEn}
+            fr={PrivacyPolicyFr}
+          />
+        ),
+      },
+      {
+        path: '/license',
+        element: (
+          <LocalizedLegalPage
+            en={SoftwareLicenseEn}
+            fr={SoftwareLicenseFr}
+          />
+        ),
+      },
+      {
+        path: '/terms',
+        element: (
+          <LocalizedLegalPage
+            en={TermsOfUseEn}
+            fr={TermsOfUseFr}
+          />
+        ),
+      },
 
       // Preferable to use <Navigate to="/login" replace /> to avoid a false url
       {

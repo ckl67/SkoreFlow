@@ -15,8 +15,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 
+// Language
+import { useTranslation } from 'react-i18next';
+
 export default function SideNavbar() {
   const { user } = useAuth();
+
+  const { t } = useTranslation('common');
 
   return (
     <nav className="flex flex-col h-full justify-between w-full py-2">
@@ -25,7 +30,7 @@ export default function SideNavbar() {
         <li>
           <Link
             to="/composers"
-            title="Composers"
+            title={t('menu.composers')}
             className="
               flex items-center justify-center
               hover:bg-gray-200
@@ -43,7 +48,7 @@ export default function SideNavbar() {
         <li>
           <Link
             to="/scores"
-            title="Scores"
+            title={t('menu.scores')}
             className="
               flex items-center justify-center
               hover:bg-gray-200
@@ -61,7 +66,7 @@ export default function SideNavbar() {
         <li>
           <Link
             to="/pending"
-            title="Conductor"
+            title={t('menu.conductor')}
             className="
               flex items-center justify-center
               hover:bg-gray-200
@@ -76,12 +81,12 @@ export default function SideNavbar() {
           </Link>
         </li>
       </ul>
-      {/*  --- Preferences --- */}
+      {/*  --- Settings --- */}
       <ul>
         <li>
           <Link
             to="/pending"
-            title="Preferences"
+            title={t('menu.settings')}
             className="
               flex items-center justify-center
               hover:bg-gray-200
@@ -101,7 +106,7 @@ export default function SideNavbar() {
           <li>
             <Link
               to="/pending"
-              title="Moderator"
+              title={t('menu.moderator')}
               className="
               flex items-center justify-center
               hover:bg-gray-200
@@ -122,7 +127,7 @@ export default function SideNavbar() {
           <li>
             <Link
               to="/pending"
-              title="Admin"
+              title={t('menu.admin')}
               className="
               flex items-center justify-center
               text-red-600

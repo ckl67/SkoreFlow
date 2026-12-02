@@ -17,7 +17,9 @@ PROJECT=/opt/skoreflow
 cd "$PROJECT"
 
 echo
+echo "------------------------------------------"
 echo "Updating repository..."
+echo "------------------------------------------"
 git fetch origin
 git reset --hard origin/main
 git clean -fd
@@ -27,7 +29,9 @@ git clean -fd
 ####################################################
 
 echo
-echo "Installing thumbnail service..."
+echo "------------------------------------------"
+echo "Building Micro Services..."
+echo "------------------------------------------"
 
 cd microservices/thumbnail
 
@@ -44,7 +48,9 @@ fi
 ####################################################
 
 echo
+echo "------------------------------------------"
 echo "Building backend..."
+echo "------------------------------------------"
 
 cd ../../backend
 
@@ -55,7 +61,9 @@ make build
 ####################################################
 
 echo
+echo "------------------------------------------"
 echo "Building frontend..."
+echo "------------------------------------------"
 
 cd ../frontend
 
@@ -63,13 +71,18 @@ npm install
 
 npm run build
 
+echo "=========================================="
+echo "Deployment completed !"
+echo "=========================================="
+
 ####################################################
 # Restart services
 ####################################################
 
-echo "Deployment completed."
-
-echo "Restart services as ubuntu:"
+echo "=========================================="
+echo "NOW YOU HAVE TO Restart the Services"
+echo " Login a 'Ubuntu' user"
+echo "=========================================="
 
 echo "sudo systemctl restart skoreflow-thumbnail"
 echo "sudo systemctl restart skoreflow-backend"
@@ -83,3 +96,9 @@ echo "=========================================="
 echo " Check you configuration files"
 echo "=========================================="
 echo " - backend .env file : backend/.env "
+
+echo "=========================================="
+echo " YOU CAN SEED THE DATABASE IF NEEDED"
+echo "=========================================="
+echo " cd backend "
+echo " make seed-ovh  "

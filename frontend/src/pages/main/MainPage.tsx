@@ -1,16 +1,22 @@
 import { logger } from '../../../logger/logger';
 import { config } from '../../config/config';
+import { Scale, PanelLeftOpen, Shuffle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function MainPage() {
+  const { t } = useTranslation('main');
+
   return (
     <div className="mx-auto max-w-xl p-6">
       {/* Header */}
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-          Welcome to <span className="text-indigo-600">SkoreFlow</span>
+          {t('welcome.welcome-to')}
+          <span className="text-indigo-600">SkoreFlow</span>
         </h1>
         <p className="mt-2 text-sm text-gray-500">
-          The natural lifecycle of a musical score
+          {t('welcome.natural-lifecycle')}
         </p>
       </div>
 
@@ -25,11 +31,9 @@ export default function MainPage() {
           </dt>
           <dd>
             <strong className="text-sm font-semibold text-gray-900">
-              Score —{' '}
+              {t('skore.score')} —{' '}
             </strong>
-            <span className="text-xs text-gray-600">
-              The musical score is the central object of the application.
-            </span>
+            <span className="text-xs text-gray-600">{t('skore.score-t')}</span>
           </dd>
         </div>
 
@@ -39,12 +43,9 @@ export default function MainPage() {
           </dt>
           <dd>
             <strong className="text-sm font-semibold text-gray-900">
-              Keep —{' '}
+              {t('skore.keep')} —{' '}
             </strong>
-            <span className="text-xs text-gray-600">
-              scores safely in a personal library, either locally or through the
-              web.
-            </span>
+            <span className="text-xs text-gray-600">{t('skore.keep-t')}</span>
           </dd>
         </div>
 
@@ -54,11 +55,10 @@ export default function MainPage() {
           </dt>
           <dd>
             <strong className="text-sm font-semibold text-gray-900">
-              Organize —{' '}
+              {t('skore.organize')} —{' '}
             </strong>
             <span className="text-xs text-gray-600">
-              scores by composer, title, category, tags, and other relevant
-              information.
+              {t('skore.organize-t')}
             </span>
           </dd>
         </div>
@@ -69,12 +69,9 @@ export default function MainPage() {
           </dt>
           <dd>
             <strong className="text-sm font-semibold text-gray-900">
-              Remark —{' '}
+              {t('skore.remark')} —{' '}
             </strong>
-            <span className="text-xs text-gray-600">
-              Annotate scores with personal or shared remarks, instructions,
-              highlights, and other visual annotations.
-            </span>
+            <span className="text-xs text-gray-600">{t('skore.remark-t')}</span>
           </dd>
         </div>
 
@@ -84,19 +81,22 @@ export default function MainPage() {
           </dt>
           <dd>
             <strong className="text-sm font-semibold text-gray-900">
-              Exchange —{' '}
+              {t('skore.exchange')} —{' '}
             </strong>
             <span className="text-xs text-gray-600">
-              and distribute scores between users, groups, and directors, with
-              global or user-specific annotations.
+              {t('skore.exchange-t')}
             </span>
           </dd>
         </div>
       </dl>
 
       {/* Summary feed */}
-      <div className="mt-8 rounded-lg bg-gray-50 p-4 text-center border border-gray-200">
-        <p className="text-xs font-medium text-gray-500">The natural flow:</p>
+      <div className="mt-8 rounded-lg bg-gray-50 p-4 text-sm text-center border border-gray-200">
+        <div className="flex items-center gap-1.5 font-semibold text-gray-800">
+          <Shuffle className="h-3.5 w-3.5 shrink-0 text-gray-500" />
+          <span>{t('flow')}</span>
+        </div>
+
         <p className="mt-1 text-sm font-semibold text-indigo-900">
           Score <span className="text-indigo-400">→</span> Keep{' '}
           <span className="text-indigo-400">→</span> Organize{' '}

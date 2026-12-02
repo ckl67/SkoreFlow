@@ -48,17 +48,6 @@ func NewUserController(
 	}
 }
 
-// --- DTO - Data Transfer Object ---
-// Lightweight response DTO to avoid exposing sensitive/internal fields.
-type UserResponse struct {
-	ID         uint32 `json:"id"`
-	Username   string `json:"username"`
-	Email      string `json:"email"`
-	Avatar     string `json:"avatar"`
-	Role       int    `json:"role"`
-	IsVerified bool   `json:"isVerified"`
-}
-
 // Retrieves the currently authenticated user's profile.
 // The user ID is injected by the authentication middleware.
 func (ctrl *UserController) GetProfile(c *gin.Context) {
@@ -78,6 +67,9 @@ func (ctrl *UserController) GetProfile(c *gin.Context) {
 
 	responses.SUCCESS(c, http.StatusOK, response)
 
+}
+
+func (ctr *UserController) UpdatePreferences(c *gin.Context) {
 }
 
 // Update user profile

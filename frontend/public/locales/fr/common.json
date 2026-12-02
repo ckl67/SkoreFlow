@@ -1,0 +1,37 @@
+{
+  "menu": {
+    "home": "Accueil",
+    "scores": "Partitions",
+    "composers": "Compositeurs",
+    "conductor": "Dirigeant",
+    "settings": "Paramètres",
+    "moderator": "Moderateur",
+    "admin": "Administrateur",
+
+    "logout": "Déconnexion",
+    "greeting": "Bonjour {{name}} et autres"
+  },
+  "buttons": {
+    "close-sidebar": "Fermer barre latérale",
+    "open-sidebar": "Ouvrir barre latérale",
+    "sign-in": "Se connecter",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier"
+  },
+  "footer": {
+    "legal-notice": "Mentions légales",
+    "terms-of-use": "Conditions d'utilisation",
+    "copyright-policy": "Politique de droits d'auteur",
+    "privacy-policy": "Politique de confidentialité",
+    "software-license": "Licence d'utilisation"
+  },
+  "footerShort": {
+    "legal-notice": "Mentions",
+    "terms-of-use": "Utilisation",
+    "copyright-policy": "Droits d'auteur",
+    "privacy-policy": "Confidentialité",
+    "software-license": "Licence"
+  }
+}

@@ -6,13 +6,15 @@
 // the entry point
 // See file logger/config.ts to activate the logs
 import '../logger/config';
-import React from 'react';
+import { StrictMode, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './router/router';
 import { AuthProvider } from './auth/AuthProvider';
 import { DevProvider } from './dev/DevProvider';
 
+// <-- Essential for initializing i18next
+import './i18n/i18n';
 // -------------------------------------------
 // REACT MECHANICS NOTE:
 // -------------------------------------------
@@ -29,11 +31,13 @@ import { DevProvider } from './dev/DevProvider';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   // StrictMode is automatically ignored in the production build.
-  <React.StrictMode>
-    <DevProvider>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </DevProvider>
-  </React.StrictMode>
+  <StrictMode>
+    <Suspense fallback={<div>Loading...</div>}>
+      <DevProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </DevProvider>
+    </Suspense>
+  </StrictMode>
 );

@@ -1,0 +1,19 @@
+{
+  "welcome": {
+    "welcome-to": "Bienvenue sur ",
+    "natural-lifecycle": "Le cycle de vie naturel d'une partition musicale"
+  },
+  "skore": {
+    "score": "Score - Partition",
+    "keep": "Keep - Conserver",
+    "organize": "Organize - Organiser",
+    "remark": "Remark - Faire des Remarques",
+    "exchange": "Exchange - Echanger",
+    "score-t": "La Partition musicale est l'élément central de l'application.",
+    "keep-t": "Les partitions sont stockées en toute sécurité dans une bibliothèque personnelle, que ce soit en local ou via Internet.",
+    "organize-t": "Organiser les partitions par compositeur, titre, catégorie, mots-clés et autres informations pertinentes.",
+    "remark-t": "Ajoutez à vos partitions des Remarques personnelles, des instructions, des passages à souligner et d'autres annotations visuelles.",
+    "exchange-t": "Echanger et distribuer les partitions entre les utilisateurs, les groupes et les responsables, avec des annotations globales ou spécifiques à chaque utilisateur."
+  },
+  "flow": "Le flux naturel"
+}

@@ -32,6 +32,7 @@ type User struct {
 	Avatar                 string    `gorm:"size:255" json:"avatar"`
 	Role                   int       `gorm:"default:0" json:"role"`           // 0 = standard user
 	IsVerified             bool      `gorm:"default:false" json:"isVerified"` // Set to 1, if email address is confirmed during authentication process (no relation with IsVerified of composer !!)
+	Language               string    `json:"language"`
 	CreatedAt              time.Time `json:"createdAt"`
 	UpdatedAt              time.Time `json:"updatedAt"`
 }

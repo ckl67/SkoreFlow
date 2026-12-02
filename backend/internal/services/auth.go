@@ -90,6 +90,7 @@ func (s *AuthService) Register(form forms.RegisterRequest) (*models.User, error)
 		Avatar:     "users/default.png",
 		Role:       domain.RoleUser,
 		IsVerified: false,
+		Language:   "en",
 	}
 
 	// 6. Persist to database

@@ -22,6 +22,8 @@ func RegisterUserRoutes(rg *gin.RouterGroup, userCtrl *controllers.UserControlle
 		userGroup.POST("/me/avatar", userCtrl.UploadAvatar)   // vitest
 		userGroup.DELETE("/me/avatar", userCtrl.DeleteAvatar) // vitest
 
+		userGroup.PUT("/me/preferences", userCtrl.UpdatePreferences) // vitest
+
 		// Return Data
 		userGroup.GET("/me/avatar", userCtrl.GetAvatar)  //
 		userGroup.HEAD("/me/avatar", userCtrl.GetAvatar) //

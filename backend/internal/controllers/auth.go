@@ -338,9 +338,9 @@ func (ctrl *AuthController) AdmEnableSmtp(c *gin.Context) {
 
 	logger.User.Warn("(AdmEnableSmtp) Admin %d enable smtp", adminID)
 
-	serv := ctrl.authService.AdmEnabledSmtp(true)
+	res := ctrl.authService.AdmEnabledSmtp(true)
 
-	msg := fmt.Sprintf("Only for test : set SMTP %s", serv)
+	msg := fmt.Sprintf("Only for test : set SMTP %s", res)
 
 	responses.SUCCESS(c, http.StatusOK, gin.H{
 		"message": msg,
@@ -354,9 +354,9 @@ func (ctrl *AuthController) AdmDisableSmtp(c *gin.Context) {
 
 	logger.User.Warn("(AdmDisableSmtp) Admin %d enable smtp", adminID)
 
-	serv := ctrl.authService.AdmEnabledSmtp(false)
+	res := ctrl.authService.AdmEnabledSmtp(false)
 
-	msg := fmt.Sprintf("Only for test : set SMTP %s", serv)
+	msg := fmt.Sprintf("Only for test : set SMTP %s", res)
 
 	responses.SUCCESS(c, http.StatusOK, gin.H{
 		"message": msg,

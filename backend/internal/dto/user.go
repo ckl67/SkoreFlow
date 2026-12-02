@@ -1,6 +1,8 @@
 package dto
 
-import "backend/internal/models"
+import (
+	"backend/internal/models"
+)
 
 type UserPublicResponse struct {
 	ID         uint32 `json:"id"`
@@ -9,6 +11,7 @@ type UserPublicResponse struct {
 	Avatar     string `json:"avatar"`
 	Role       int    `json:"role"`
 	IsVerified bool   `json:"isVerified"`
+	Language   string `json:"language"`
 }
 
 type ProfileUserResponse struct {

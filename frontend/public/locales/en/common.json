@@ -1,0 +1,36 @@
+{
+  "menu": {
+    "home": "Home",
+    "scores": "My scores",
+    "composers": "Composers",
+    "conductor": "Conductor",
+    "settings": "Settings",
+    "moderator": "Moderator",
+    "admin": "Administrator",
+    "logout": "Logout",
+    "greeting": "Hello {{name}} and others"
+  },
+  "buttons": {
+    "close-sidebar": "Close Sidebar",
+    "open-sidebar": "Open Sidebar",
+    "sign-in": "Sign in",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit"
+  },
+  "footer": {
+    "legal-notice": "Legal Notice",
+    "terms-of-use": "Terms of Use",
+    "copyright-policy": "Copyright Policy",
+    "privacy-policy": "Privacy-Policy",
+    "software-license": "Software License"
+  },
+  "footerShort": {
+    "legal-notice": "Legal",
+    "terms-of-use": "Terms",
+    "copyright-policy": "Copyright",
+    "privacy-policy": "Privacy",
+    "software-license": "License"
+  }
+}

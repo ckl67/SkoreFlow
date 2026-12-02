@@ -9,7 +9,9 @@
     "**/.gitignore",
     "**/venv/**",
     "**/.*",
-    "**/package.json"
+    "**/package.json",
+    "frontend/public/locales/fr",
+    "frontend/public/locales/de"
   ],
   "dictionaries": ["custom-dictionary"],
   "dictionaryDefinitions": [
