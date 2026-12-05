@@ -99,7 +99,30 @@ func (server *Server) Setup(version string, db *gorm.DB) {
 	// ----------------------------------------------------
 	// 3. Database migrations (schema sync with models)
 	// ----------------------------------------------------
-	if err := server.DB.AutoMigrate(&models.User{}, &models.Score{}, &models.Composer{}); err != nil {
+
+	// See Ochestra model !!
+	// The tag of "Members []User" = `many2many:orchestra_members;`
+	// in GORM defines a many-to-many relationship between
+	// `Orchestra` and `User` via a join table called
+	// `orchestra_members`.
+
+	// Orchestra.Members is explicitly linked to OrchestraMember
+	// before the schema is synchronized with the database.
+	if err := server.DB.SetupJoinTable(&models.Orchestra{}, "Members", &models.OrchestraMember{}); err != nil {
+		logger.DB.Error("(Setup) join table setup failed: %v", err)
+	}
+	// When foreign key constraints are in place
+	// (User, Composer, Score, Orchestra, then OrchestraMember),
+	// pass the referenced models before those that depend on them
+	// to prevent an SQL engine from refusing to create
+	// a constraint on a table that does not yet exist.
+	if err := server.DB.AutoMigrate(
+		&models.User{},
+		&models.Score{},
+		&models.Composer{},
+		&models.Orchestra{},
+		&models.OrchestraMember{},
+	); err != nil {
 		logger.DB.Error("(Setup) migration failed: %v", err)
 	}
 

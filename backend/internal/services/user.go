@@ -1,4 +1,4 @@
-// cspell:ignore gorm storagepath
+// cspell:words gorm storagepath datatypes
 package services
 
 // ===============================================================================================
@@ -9,6 +9,7 @@ package services
 // ===============================================================================================
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -23,6 +24,7 @@ import (
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
 	"backend/internal/domain"
+	"backend/internal/dto"
 	"backend/internal/forms"
 	"backend/internal/models"
 	"backend/pkg/filedir"
@@ -553,4 +555,81 @@ func (s *UserService) AvatarFile(userID uint32) (string, error) {
 	logger.User.Debug("(AvatarFile) Avatar=%s", user.Avatar)
 	return s.paths.ResolveDataRoot(user.Avatar), nil
 
+}
+
+// UpdateUserPreferences updates the user's preferences.
+// Only fields explicitly provided in the request are modified.
+// We must therefore deserialize the existing JSON,
+// apply the partial changes, and then
+// serialize it again before saving the user.
+func (s *UserService) UpdatePreferences(uid uint32, input forms.UpdatePreferencesRequest) (*models.User, error) {
+	var user models.User
+
+	// ----------------------------------------
+	// 1) json.Marshal (Struct → JSON []byte)
+	// ----------------------------------------
+	// Input (struct Go) :
+	// 		UserPreferences{
+	//      DateFormat: "DD/MM/YYYY",
+	//      Theme:      "dark",
+	//   		PageSize:   20,
+	//  		Language:   "fr",
+	//  		}
+	// Output : (string(raw) / datatypes.JSON) :
+	//  {"dateFormat":"DD/MM/YYYY","theme":"dark","pageSize":20,"language":"fr"}
+
+	// ----------------------------------------
+	// 2. json.Unmarshal (JSON []byte → Struct)
+	// ----------------------------------------
+	// ------------------
+	// Input (Raw JSON from the database or received in a request):
+	//    {"dateFormat":"DD/MM/YYYY","theme":"dark","pageSize":20,"language":"fr"}
+	// Output(struct Go decoded) :
+	//    {DateFormat:DD/MM/YYYY Theme:dark PageSize:20 Language:fr}
+
+	// 1. Retrieve existing user
+	if err := user.FindByID(s.db, uid); err != nil {
+		return nil, apperrors.ErrUserNotFound
+	}
+
+	// 2. Decode existing preferences
+	var preferences dto.UserPreferencesResponse
+
+	if len(user.Preferences) > 0 {
+		if err := json.Unmarshal(user.Preferences, &preferences); err != nil {
+			return nil, err
+		}
+	}
+
+	// 3. Apply partial updates
+	if input.DateFormat != nil {
+		preferences.DateFormat = *input.DateFormat
+	}
+
+	if input.Theme != nil {
+		preferences.Theme = *input.Theme
+	}
+
+	if input.PageSize != nil {
+		preferences.PageSize = *input.PageSize
+	}
+
+	if input.Language != nil {
+		preferences.Language = *input.Language
+	}
+
+	// 4. Encode updated preferences
+	updatedPreferences, err := json.Marshal(preferences)
+	if err != nil {
+		return nil, err
+	}
+
+	user.Preferences = updatedPreferences
+
+	// 5. Persist changes
+	if err := user.Update(s.db); err != nil {
+		return nil, err
+	}
+
+	return &user, nil
 }

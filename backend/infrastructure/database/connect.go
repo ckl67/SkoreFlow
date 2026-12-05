@@ -1,3 +1,4 @@
+//cspell:words glebarez
 package database
 
 import (

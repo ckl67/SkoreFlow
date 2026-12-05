@@ -69,7 +69,49 @@ func (ctrl *UserController) GetProfile(c *gin.Context) {
 
 }
 
-func (ctr *UserController) UpdatePreferences(c *gin.Context) {
+func (ctrl *UserController) GetPreferences(c *gin.Context) {
+	userID := c.GetUint32("user_id")
+
+	userProfile, err := ctrl.userService.GetProfileByID(userID)
+	if err != nil {
+		responses.FAIL(c, http.StatusNotFound, fmt.Errorf("user not found"))
+		return
+	}
+
+	response := dto.GetPreferencesResponse{
+		Message:         fmt.Sprintf("Get Preferences of UserID %d", userID),
+		UserPreferences: dto.ToUserPreferencesResponse(userProfile),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
+}
+
+// Update User preference especially for the front configuration
+func (ctrl *UserController) UpdatePreferences(c *gin.Context) {
+	userID := c.GetUint32("user_id")
+	userRole := c.GetInt("user_role")
+
+	var input forms.UpdatePreferencesRequest
+	if err := c.ShouldBindJSON(&input); err != nil {
+		responses.VALIDATION_ERROR(c, err)
+		return
+	}
+	logger.User.Debug("User %d (role %d) attempts to update Preferences : %+v", userID, userRole, input)
+
+	updatedUser, err := ctrl.userService.UpdatePreferences(uint32(userID), input)
+	if err != nil {
+		responses.FAIL(c, http.StatusInternalServerError, err)
+		return
+	}
+
+	response := dto.UpdatePreferencesResponse{
+		Message:         fmt.Sprintf("Update Preference of UserID %d", userID),
+		UserPreferences: dto.ToUserPreferencesResponse(updatedUser),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
 }
 
 // Update user profile

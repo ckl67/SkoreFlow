@@ -10,7 +10,9 @@ type LogoutResponse struct {
 	Message string `json:"message"`
 }
 
-// Mandatory : omitempty is really the trick here !
+// The fields which have the omitempty tag, means that
+// they will be omitted from the JSON output if their
+// values are the zero value of their respective types
 // if Token = empty, nothing will be transmitted
 type RegisterResponse struct {
 	Message    string `json:"message"`
@@ -24,7 +26,10 @@ type ConfirmRegistrationResponse struct {
 	IsVerified bool   `json:"isVerified"`
 }
 
-// Mandatory : omitempty is really the trick here !
+// The fields which have the omitempty tag, means that
+// they will be omitted from the JSON output if their
+// values are the zero value of their respective types
+// if Token = empty, nothing will be transmitted
 type ResendRegistrationResponse struct {
 	Message string `json:"message"`
 	Token   string `json:"token,omitempty"`

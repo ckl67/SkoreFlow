@@ -12,6 +12,8 @@ This document provides instructions for testing the registration, login, and pas
 # Variable setting
 
 EMAIL="christian.klugesherz@gmail.com"
+EMAIL="user1@test.com"
+
 DB_PATH="./storage/database.db"
 AVATAR_FILE="/home/christian/SkoreFlow_Project/SkoreFlow/testauto/backend/users/avatar-ckl.png"
 ADMIN_EMAIL="admin@admin.com"
@@ -325,6 +327,39 @@ curl -H "Authorization: Bearer $TOKEN_ADMIN" "http://localhost:8080/api/${API_VE
 
 curl -H "Authorization: Bearer $TOKEN_ADMIN" "http://localhost:8080/api/${API_VERSION}/admin/users?page=1&limit=2" | jq
 curl -H "Authorization: Bearer $TOKEN_ADMIN" "http://localhost:8080/api/${API_VERSION}/admin/users?page=2&limit=2" | jq
+
+
+```
+
+## Preferences
+
+```shell
+TOKEN_USER=$(curl -s -X POST http://localhost:8080/api/${API_VERSION}/login \
+ -H "Content-Type: application/json" \
+ -d "{
+    \"email\":\"${EMAIL}\",
+    \"password\":\"password123\"
+  }" | jq -r '.data.token')
+
+echo "JWT Token: $TOKEN_USER"
+```
+
+```shell
+
+curl -H "Authorization: Bearer $TOKEN_USER" http://localhost:8080/api/${API_VERSION}/me | jq
+
+```
+
+### Add preferences
+
+```shell
+curl -X PUT http://localhost:8080/api/${API_VERSION}/me/preferences  \
+  -H "Authorization: Bearer $TOKEN_USER" \
+  -H "Content-Type: application/json" \
+  -d '{  "language": "fr"}' | jq
+
+
+curl -H "Authorization: Bearer $TOKEN_USER" http://localhost:8080/api/${API_VERSION}/me/preferences | jq
 
 
 ```

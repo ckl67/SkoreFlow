@@ -13,6 +13,13 @@ package controllers
 // - No business logic here
 // - No direct database access
 // - Controllers must remain thin and orchestration-only
+//
+// PUT /me/preferences with -d '{"language":"fr"}'
+//		c.ShouldBindJSON(&input) reads c.Request.Body
+// 		and decodes the JSON according to the `json:"..."` tags.
+// GET /users/42 with  (route /users/:id)
+//  c.Param("id") read the `uri:"id"`
+
 // ===============================================================================================
 
 import (

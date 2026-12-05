@@ -1,4 +1,4 @@
-// spell:ignore gorm
+// spell:ignore gorm datatypes
 
 package models
 
@@ -14,27 +14,40 @@ import (
 
 	"backend/auth"
 
+	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
 
 // User represents a system user entity stored in the database.
-
 type User struct {
-	ID                     uint32    `gorm:"primaryKey;autoIncrement" json:"id"`
-	Username               string    `gorm:"size:100;not null;uniqueIndex" json:"username"` // SanitizeName and unique !
-	Email                  string    `gorm:"size:100;not null;uniqueIndex" json:"email"`
-	PendingEmail           string    `gorm:"size:100" json:"pending_email"`
-	EmailChangeToken       string    `gorm:"size:255" json:"-"`
-	EmailChangeTokenExpire time.Time `json:"-"`
-	Password               string    `gorm:"size:255;not null" json:"-"` // Excluded from JSON output
-	PasswordReset          string    `gorm:"size:255" json:"-"`          // Password reset token Excluded too !
-	PasswordResetExpire    time.Time `json:"-"`                          // Token expiration time Excluded !
-	Avatar                 string    `gorm:"size:255" json:"avatar"`
-	Role                   int       `gorm:"default:0" json:"role"`           // 0 = standard user
-	IsVerified             bool      `gorm:"default:false" json:"isVerified"` // Set to 1, if email address is confirmed during authentication process (no relation with IsVerified of composer !!)
-	Language               string    `json:"language"`
-	CreatedAt              time.Time `json:"createdAt"`
-	UpdatedAt              time.Time `json:"updatedAt"`
+	ID                     uint32         `gorm:"primaryKey;autoIncrement" json:"id"`
+	Username               string         `gorm:"size:100;not null;uniqueIndex" json:"username"` // SanitizeName and unique !
+	Email                  string         `gorm:"size:100;not null;uniqueIndex" json:"email"`
+	PendingEmail           string         `gorm:"size:100" json:"pending_email"`
+	EmailChangeToken       string         `gorm:"size:255" json:"-"`
+	EmailChangeTokenExpire time.Time      `json:"-"`
+	Password               string         `gorm:"size:255;not null" json:"-"` // Excluded from JSON output
+	PasswordReset          string         `gorm:"size:255" json:"-"`          // Password reset token Excluded too !
+	PasswordResetExpire    time.Time      `json:"-"`                          // Token expiration time Excluded !
+	Avatar                 string         `gorm:"size:255" json:"avatar"`
+	Role                   int            `gorm:"default:0" json:"role"`           // 0 = standard user
+	IsVerified             bool           `gorm:"default:false" json:"isVerified"` // Set to 1, if email address is confirmed during authentication process (no relation with IsVerified of composer !!)
+	Preferences            datatypes.JSON `gorm:"default:'{}'" json:"preferences"` // {"theme":"dark","dateFormat":"DD/MM/YYYY"}), objet JSON ('{}')
+	CanBeConductor         bool           `gorm:"not null;default:false" json:"canBeConductor"`
+	// Syntax Relation: Orchestras []Orchestra
+	// 	  with: 'Orchestra' a table (Orchestra corresponds to table orchestras (plural))
+	// 		and via information: many2many:orchestra_members;
+	// States Gorm that "Orchestras" and "Orchestra" have the inverse
+	// many-to-many relationship with Orchestra.Members via the
+	// orchestra_members join table;
+	// which is bound in server.go via:
+	//   SetupJoinTable(&models.Orchestra{}, "Members", &models.OrchestraMember{})
+	//  --> defined by the structure type OrchestraMember
+	// User --> Gorm will create table users
+	// OrchestraMember --> Gorm will create table orchestra_members
+	Orchestras []Orchestra `gorm:"many2many:orchestra_members;" json:"-"`
+	CreatedAt  time.Time   `json:"createdAt"`
+	UpdatedAt  time.Time   `json:"updatedAt"`
 }
 
 // Create inserts a new user record into the database.

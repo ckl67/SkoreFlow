@@ -1,4 +1,4 @@
-//cspell:ignore gorm storagepath
+//cspell:ignore gorm storagepath  datatypes
 package services
 
 // APPLICATION ARCHITECTURE
@@ -27,6 +27,7 @@ import (
 	"backend/pkg/security"
 	"backend/pkg/storagepath"
 
+	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
 
@@ -84,13 +85,13 @@ func (s *AuthService) Register(form forms.RegisterRequest) (*models.User, error)
 
 	// 5. Build user entity
 	user := models.User{
-		Username:   username,
-		Email:      email,
-		Password:   hashedPassword,
-		Avatar:     "users/default.png",
-		Role:       domain.RoleUser,
-		IsVerified: false,
-		Language:   "en",
+		Username:    username,
+		Email:       email,
+		Password:    hashedPassword,
+		Avatar:      "users/default.png",
+		Role:        domain.RoleUser,
+		IsVerified:  false,
+		Preferences: datatypes.JSON([]byte(`{}`)),
 	}
 
 	// 6. Persist to database

@@ -40,6 +40,11 @@ type Score struct {
 	// 		: represents the associated Composer object
 	// To retrieve a score along with its composer, we need to
 	// 		Preload("Composer")
+	// Foreign key is not required because we are dealing about an external model : composer
+	// Relationship: Every score must have a composer, ComposerID cannot be NULL.
+	// Composer is a structure, not a pointer. This means that you always have a Composer
+	// value, even if it has not yet been loaded using Preload.
+
 	ComposerID uint32   `gorm:"not null;index;uniqueIndex:idx_score_user" json:"composer_id"`
 	Composer   Composer `gorm:"constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"composer"`
 

@@ -1,3 +1,4 @@
+// cspell:words webp
 package forms
 
 // ===============================================================================================
@@ -70,6 +71,14 @@ type AdminCreateUserRequest struct {
 // UpdateUserRequest defines the payload for updating a user.
 type UpdateProfileRequest struct {
 	Username *string `json:"username" binding:"omitempty,min=3,max=100"`
+}
+
+// UpdatePreferencesRequest defines the payload for updating a user.
+type UpdatePreferencesRequest struct {
+	DateFormat *string `json:"dateFormat"`
+	Theme      *string `json:"theme"`
+	PageSize   *int    `json:"pageSize"`
+	Language   *string `json:"language"`
 }
 
 // UpdateMailRequest represents the payload for updating a user's email address.
