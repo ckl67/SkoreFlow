@@ -77,6 +77,8 @@ func (ctrl *OrchestraController) AddMember(c *gin.Context) {
 	uid := c.GetUint32("user_id")
 	userRole := c.GetInt("user_role") // Not used for now
 
+	logger.Orchestra.Debug("(Controller AddMember) : Conductor ID: %d ", uid)
+
 	// 2. Orchestra ID from URL param
 	idParam := c.Param("id")
 	parsedOrchestraID, err := strconv.ParseUint(idParam, 10, 32)
@@ -85,16 +87,28 @@ func (ctrl *OrchestraController) AddMember(c *gin.Context) {
 		return
 	}
 	orchestraID := uint32(parsedOrchestraID)
+	logger.Orchestra.Debug("(Controller AddMember) : Orchestra Target ID: %d", orchestraID)
 
 	// 3. Target member ID from request body
+	// an invalid JSON body or an incorrect data type (e.g. "" instead of a number),
+	// a missing or null value for user_id (0).
 	var req forms.AddMemberRequest
-	if err := c.ShouldBindJSON(&req); err != nil || req.UserID == 0 {
-		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrInvalidRequest)
+	if err := c.ShouldBindJSON(&req); err != nil {
+		logger.Orchestra.Debug("(Controller AddMember) JSON bind error: %v", err)
+		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrOrchestraInvalidRequest)
 		return
 	}
 
+	if req.MemberID == 0 {
+		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrOrchestraMandatory)
+		return
+	}
+
+	logger.Orchestra.Info("(Controller AddMember) : Conductor ID: %d | Orchestra Target ID:  %d | User To Add to the Orchestra %d",
+		uid, orchestraID, req.MemberID)
+
 	// 4. Service call
-	updatedOrchestra, err := ctrl.so.AddMember(uid, userRole, orchestraID, req.UserID)
+	updatedOrchestra, err := ctrl.so.AddMember(uid, userRole, orchestraID, req.MemberID)
 	if err != nil {
 		logger.Orchestra.Error("(AddMember Controller) Error returned by service Orchestra: %v", err)
 		switch err {

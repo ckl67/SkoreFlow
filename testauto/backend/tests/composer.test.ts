@@ -429,7 +429,7 @@ describe('🎼 Composer API - From the User Point of view', () => {
 
   // ----------------------------------------------------------------------------
 
-  it('should reject update from normal user', async () => {
+  it('should update from normal user but with verified false', async () => {
     const composer = makeComposer('forbidden');
 
     const createRes = await createComposer(
@@ -448,8 +448,8 @@ describe('🎼 Composer API - From the User Point of view', () => {
       undefined,
       TOKEN_USER1
     );
-
-    expect(res.status).toBe(403);
+    expect(res.data.data?.composer.isVerified).toBe(false);
+    expect(res.status).toBe(200);
   });
 
   // ----------------------------------------------------------------------------

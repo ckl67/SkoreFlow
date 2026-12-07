@@ -188,9 +188,13 @@ func (s *Score) List(
 	sort := pagination.Sort
 	searchMode := pagination.SearchMode
 
+	//logger.Score.Info("List (In): sort=%s, searchMode=%s", pagination.Sort, pagination.SearchMode)
+
 	// As soon as a query involves several tables,
 	// always specify the columns belonging to `scores`.
-	// To avoid :  "message": "SQL logic error: ambiguous column name: is_demo (1)"
+	// To avoid :  "message":
+	// "SQL logic error: ambiguous column name: is_demo (1)"
+	// "Failed to List Scores:"
 	// This avoids problem as `composers` and `scores` share is_demo
 	query := db.Model(&Score{}).
 		Preload("Composer").
@@ -201,8 +205,8 @@ func (s *Score) List(
 	// The variable will be set to true if at least one of the following conditions is met:
 	// 	A ‘composer’ is present  OR The sort order requested is ‘composer asc’. OR ‘composer desc’.
 	needsComposerJoin := composerSafeName != nil ||
-		sort == "composer asc" ||
-		sort == "composer desc"
+		sort == "composer ASC" ||
+		sort == "composer DESC"
 
 	if needsComposerJoin {
 		query = query.Joins(
@@ -266,6 +270,8 @@ func (s *Score) List(
 	// Computed Sort
 	finalSort := getScoreSort(sort)
 
+	//logger.Score.Info("List (Out): Final sort=%s, searchMode =%s", finalSort, searchMode)
+
 	// Execute query with pagination
 	// Scopes can accept several functions see: https://gorm.io/docs/scopes.html
 	err := query.Scopes(paginate(pagination, query, finalSort, "scores")).Find(&scores).Error
@@ -280,34 +286,34 @@ func (s *Score) List(
 // Sort translator
 func getScoreSort(sort string) string {
 	switch sort {
-	case "id asc":
+	case "id ASC":
 		return "scores.id ASC"
-	case "id desc":
+	case "id DESC":
 		return "scores.id DESC"
 
-	case "name asc":
+	case "name ASC":
 		return "scores.name ASC"
-	case "name desc":
+	case "name DESC":
 		return "scores.name DESC"
 
-	case "composer asc":
+	case "composer ASC":
 		return "composers.safe_name ASC"
-	case "composer desc":
+	case "composer DESC":
 		return "composers.safe_name DESC"
 
-	case "release_date asc":
+	case "release_date ASC":
 		return "scores.release_date ASC"
-	case "release_date desc":
+	case "release_date DESC":
 		return "scores.release_date DESC"
 
-	case "created_at asc":
+	case "created_at ASC":
 		return "scores.created_at ASC"
-	case "created_at desc":
+	case "created_at DESC":
 		return "scores.created_at DESC"
 
-	case "updated_at asc":
+	case "updated_at ASC":
 		return "scores.updated_at ASC"
-	case "updated_at desc":
+	case "updated_at DESC":
 		return "scores.updated_at DESC"
 
 	default:

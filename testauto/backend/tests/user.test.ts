@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 
-import { login, register, confirmRegistration, confirmUpdateMail } from '../helpers/auth.js';
+import {
+  login,
+  register,
+  confirmRegistration,
+  confirmUpdateMail,
+} from '../helpers/auth.js';
 import {
   getProfile,
   updateProfile,
@@ -30,7 +35,10 @@ const __dirname = path.dirname(__filename);
 
 const VALID_AVATAR = path.join(__dirname, '../resources/users/avatar-man2.png');
 const INVALID_AVATAR = path.join(__dirname, '../resources/users/invalid.txt');
-const LARGE_AVATAR = path.join(__dirname, '../resources/users/avatar-too-large.jpg');
+const LARGE_AVATAR = path.join(
+  __dirname,
+  '../resources/users/avatar-too-large.jpg'
+);
 
 // ----------------------------------------------------------------------------
 // TYPE
@@ -69,7 +77,10 @@ describe('👤 User  API - From the User Point of view', () => {
   // REGISTER USER
   // ----------------------------------------------------------------------------
   it('should confirm login of pre seeded user', async () => {
-    const resLogin = await login({ email: 'user1@test.com', password: 'password123' });
+    const resLogin = await login({
+      email: 'user1@test.com',
+      password: 'password123',
+    });
     expect(resLogin.status).toBe(200);
     TOKEN_USER1 = resLogin.data.data!.token;
   });
@@ -89,7 +100,10 @@ describe('👤 User  API - From the User Point of view', () => {
   // PROFILE
   // ----------------------------------------------------------------------------
   it('should get profile of User1', async () => {
-    const resLogin = await login({ email: 'user1@test.com', password: 'password123' });
+    const resLogin = await login({
+      email: 'user1@test.com',
+      password: 'password123',
+    });
     if (resLogin.status !== 200) {
       console.log('LOGIN FAILED RESPONSE:', resLogin.data);
     }
@@ -106,7 +120,10 @@ describe('👤 User  API - From the User Point of view', () => {
   // ----------------------------------------------------------------------------
 
   it('should update profile of User2', async () => {
-    const resLogin = await login({ email: 'user2@test.com', password: 'password123' });
+    const resLogin = await login({
+      email: 'user2@test.com',
+      password: 'password123',
+    });
     if (resLogin.status !== 200) {
       console.log('LOGIN FAILED RESPONSE:', resLogin.data);
     }
@@ -131,7 +148,10 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(res.data.data!.isVerified).toBe(true);
 
     // Login
-    const resLogin = await login({ email: formerMail, password: 'password123' });
+    const resLogin = await login({
+      email: formerMail,
+      password: 'password123',
+    });
     expect(resLogin.status).toBe(200);
     const TokenLogin = resLogin.data.data!.token;
 
@@ -169,7 +189,10 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(res.data.data!.isVerified).toBe(true);
 
     // Login
-    const resLogin = await login({ email: formerMail, password: 'password123' });
+    const resLogin = await login({
+      email: formerMail,
+      password: 'password123',
+    });
     expect(resLogin.status).toBe(200);
     const TokenLogin = resLogin.data.data!.token;
 
@@ -183,7 +206,10 @@ describe('👤 User  API - From the User Point of view', () => {
   // ----------------------------------------------------------------------------
 
   it('should upload avatar', async () => {
-    const resLogin = await login({ email: 'user1@test.com', password: 'password123' });
+    const resLogin = await login({
+      email: 'user1@test.com',
+      password: 'password123',
+    });
     if (resLogin.status !== 200) {
       console.log('LOGIN FAILED RESPONSE:', resLogin.data);
     }
@@ -203,7 +229,7 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(uploadRes.data.data!.user.avatar).not.toBe('');
 
     console.log('avatar:', uploadRes.data.data!.user.avatar);
-    expect(uploadRes.data.data!.user.avatar).toContain('users/user-2.png');
+    expect(uploadRes.data.data!.user.avatar).toContain('users/user-3.png');
   });
 
   // ----------------------------------------------------------------------------
@@ -219,7 +245,10 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(res.data.data!.isVerified).toBe(true);
 
     // Login
-    const resLogin = await login({ email: user.email, password: 'password123' });
+    const resLogin = await login({
+      email: user.email,
+      password: 'password123',
+    });
     expect(resLogin.status).toBe(200);
     const TokenLogin = resLogin.data.data!.token;
 
@@ -294,12 +323,15 @@ describe('👤 User  API - From the User Point of view', () => {
 
     TOKEN_USER2 = resLogin.data.data!.token;
     // Upload Avatar
-    const uploadRes = await uploadAvatar(path.join(__dirname, '../resources/users/avatar-man1.png'), TOKEN_USER2);
+    const uploadRes = await uploadAvatar(
+      path.join(__dirname, '../resources/users/avatar-man1.png'),
+      TOKEN_USER2
+    );
     expect(uploadRes.status).toBe(200);
 
     const profileRes1 = await getProfile(TOKEN_USER2);
     expect(profileRes1.status).toBe(200);
-    expect(profileRes1.data.data!.user.avatar).toBe('users/user-3.png');
+    expect(profileRes1.data.data!.user.avatar).toBe('users/user-4.png');
 
     // Delete Avatar
     const delRes = await DeleteAvatar(TOKEN_USER2);
@@ -320,7 +352,10 @@ describe('👤 User  API - From the User Point of view', () => {
 
     const token = loginRes.data.data!.token;
 
-    await uploadAvatar(path.join(__dirname, '../resources/users/avatar-man2.png'), token);
+    await uploadAvatar(
+      path.join(__dirname, '../resources/users/avatar-man2.png'),
+      token
+    );
 
     let res = await DeleteAvatar(token);
     expect(res.status).toBe(200);

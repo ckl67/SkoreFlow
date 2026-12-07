@@ -36,7 +36,8 @@ curl -H "Authorization: Bearer $TOKEN_CONDUCTOR1" http://localhost:8080/api/${AP
 
 ```shell
 NAME="Orchestra of Paris"
-NAME="Orchestra of Strasbourg "
+NAME="Orchestra of Strasbourg"
+NAME="Groupe Christian"
 
 # Because no file, preferable application/json
 
@@ -46,5 +47,32 @@ curl -s -X POST "http://localhost:8080/api/${API_VERSION}/orchestras" \
    -d "{
     \"name\":\"${NAME}\"
     }" | jq
+
+```
+
+## Add members to an Orchestra
+
+```shell
+# Add to ORCHESTRA_ID
+ORCHESTRA_ID="1"
+
+# uidAdmin      uint32 = 1
+# uidDemo       uint32 = 2
+# uidUser1      uint32 = 3
+# uidUser2      uint32 = 4
+# uidUser3      uint32 = 5
+# uidUser6      uint32 = 6
+memberId=3
+
+curl -s -X POST "http://localhost:8080/api/${API_VERSION}/orchestras/${ORCHESTRA_ID}/members" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${TOKEN_CONDUCTOR1}" \
+  -d "{\"memberId\":${userID}}" | jq
+
+# For debug
+curl -i -X POST "http://localhost:8080/api/${API_VERSION}/orchestras/${ORCHESTRA_ID}/members" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${TOKEN_CONDUCTOR1}" \
+  -d "{\"memberId\":${userID}}"
 
 ```

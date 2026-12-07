@@ -1,3 +1,5 @@
+<!--cspell:words  jinzhu -->
+
 # Go — Summary Notes
 
 ## Introduction
@@ -133,37 +135,3 @@ ORMs exist in many languages:
 - PHP → Eloquent
 
 [Gorm official document](https://gorm.io/docs/models.html)
-
-## Gin
-
-Gin is an HTTP framework for Go, built on top of `net/http`.
-
-- Routes: `r.GET()`, `r.POST()`, `r.PUT()`, `r.DELETE()`
-- Middleware:
-
-[Gin Official document](https://gin-gonic.com/en/)
-
-- Typical architecture:
-  `Client → Gin → Services → GORM → Database`
-
-### Binding Requests: Bind, ShouldBind, BindJSON, ShouldBindWith
-
-Gin's binding system parses incoming request data (JSON, XML, form, query string, URI params, etc.) directly into a Go struct, using struct tags. There are two families of binding methods, which only differ in **how they handle errors**.
-
-- **Recommended in production.**
-
-```go
-if err := c.ShouldBindJSON(&obj); err != nil {
-    c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-    return
-}
-```
-
-### `Bind` / `ShouldBind` vs `BindJSON` / `ShouldBindJSON`
-
-- `Bind` and `ShouldBind` **infer** the parser to use from the request's `Content-Type` header (JSON, form, XML...).
-- `BindJSON` and `ShouldBindJSON` **force** JSON parsing, regardless of `Content-Type`.
-
-Prefer the `Should...` methods in production. They give you full control over error handling and response formatting, instead of letting Gin decide for you.
-
-`ShouldBind` is a Gin method that automatically inspects the incoming HTTP request's Content-Type header and parses the payload into a Go struct.

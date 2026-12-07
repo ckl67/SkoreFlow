@@ -417,7 +417,7 @@ func Start(version string) {
 				"Test score intended to be deleted by automated tests.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/Logical Song to-delete.pdf",
-				[]uint32{uidUser1, uidUser3},
+				[]uint32{uidUser1, uidUser6},
 			},
 			{
 				"Supertramp",
@@ -428,7 +428,7 @@ func Start(version string) {
 				"School from the album Crime of the Century.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/School to-delete.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser3},
+				[]uint32{uidUser1, uidUser2, uidUser3, uidUser6},
 			},
 		}
 		// cspell:enable

@@ -17,8 +17,9 @@ type CreateOrchestraRequest struct {
 	Name string `form:"name"`
 }
 
+// Keep `binding: "required"` if you want Gin to automatically reject a missing field or one with a value of 0.
 type AddMemberRequest struct {
-	UserID uint32 `form:"userID"`
+	MemberID uint32 `json:"memberId" binding:"required"`
 }
 
 func (req *CreateOrchestraRequest) ValidateForm() error {

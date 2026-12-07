@@ -95,8 +95,7 @@ func (ctrl *ComposerController) GetComposersPage(c *gin.Context) {
 	isDemo := false
 
 	var form forms.GetComposersPageRequest
-
-	if err := c.ShouldBind(&form); err != nil {
+	if err := c.ShouldBindQuery(&form); err != nil {
 		responses.FAIL(c, http.StatusBadRequest, err)
 		return
 	}

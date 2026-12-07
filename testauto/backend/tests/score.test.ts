@@ -18,6 +18,7 @@ import { UpdateScoreAnnotations } from '../helpers/score';
 
 // ----------------------------------------------------------------------------
 // LOCAL HELPER
+// const score = makeScore(composerId, 'La Marche Turque', true);
 // ----------------------------------------------------------------------------
 function makeScore(
   composer_id: number,
@@ -26,15 +27,15 @@ function makeScore(
 ): CreateScorePayload {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  let name: string;
+  let namer: string;
   if (scoreRandomName) {
-    name = `${name}-${id}`;
+    namer = `${name}-${id}`;
   } else {
-    name = `${name}`;
+    namer = `${name}`;
   }
   return {
     composerId: composer_id,
-    name: name,
+    name: namer,
     releaseDate: '1962',
     categories: '',
     tags: '',
@@ -608,7 +609,7 @@ describe('🎼 Score API - From the User Point of view', () => {
   // ----------------------------------------------------------------------------
   it('should only return scores belonging to the authenticated user', async () => {
     const res = await GetScoresPage({}, TOKEN_USER2);
-    const USER2_ID = 3;
+    const USER2_ID = 4;
     expect(res.status).toBe(200);
     expect(res.data.success).toBe(true);
 
@@ -947,7 +948,7 @@ describe('🎼 Score API - From the User Point of view', () => {
   // ----------------------------------------------------------------------------
   // To watch the directory run in a terminal
   //
-  //  watch -n 1 'tree backend/storage/scores/uploaded/user-5/supertramp'
+  //  watch -n 1 'tree backend/storage/scores/uploaded/user-6/supertramp'
   // ----------------------------------------------------------------------------
 
   // Via bootstrap USER-6 = userId=5
@@ -1044,7 +1045,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     // 2. Delete the score file intentionally for TOKEN_USER6 --> id =5
     const filePathUser6 = path.resolve(
       __dirname,
-      '../../../backend/storage/scores/uploaded/user-5/supertramp/logical-song-to-delete.pdf'
+      '../../../backend/storage/scores/uploaded/user-6/supertramp/logical-song-to-delete.pdf'
     );
 
     // The file must exist before we remove it.
@@ -1106,7 +1107,7 @@ describe('🎼 Score API - From the User Point of view', () => {
   it('should delete 2 scores', async () => {
     const scoreDirectory = path.resolve(
       __dirname,
-      '../../../backend/storage/scores/uploaded/user-5/supertramp'
+      '../../../backend/storage/scores/uploaded/user-6/supertramp'
     );
 
     // 1. Find the scores to delete

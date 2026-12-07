@@ -13,7 +13,7 @@ import (
 // GET	/orchestras/:id	Enquire about a band
 // PUT	/orchestras/:id	Edit an orchestra
 // DELETE	/orchestras/:id	Delete an orchestra
-// POST	/orchestras/:id/members	Invite a musician
+// POST	/orchestras/:id/members	Add a musician
 // DELETE	/orchestras/:id/members/:userId	Remove a musician
 
 func RegisterOrchestraRoutes(rg *gin.RouterGroup, orchestraCtrl *controllers.OrchestraController) {

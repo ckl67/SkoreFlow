@@ -69,7 +69,7 @@ func (p *Pagination) GetSort() string {
 
 		// Names
 		"name":     "name",
-		"composer": "name", // or "safe_name" if you’d prefer to sort by safe_name
+		"composer": "composer", // or "safe_name" if you’d prefer to sort by safe_name
 
 		// Business dates
 		"release_date": "release_date",
@@ -79,6 +79,8 @@ func (p *Pagination) GetSort() string {
 		"updated_at": "updated_at",
 	}
 
+	logger.Main.Debug("Sort Mode proposed : %q", p.Sort)
+	// Sort Mode proposed : "id asc"
 	parts := strings.Fields(strings.ToLower(strings.TrimSpace(p.Sort)))
 	if len(parts) == 2 {
 		col, okCol := columns[parts[0]]
@@ -86,6 +88,7 @@ func (p *Pagination) GetSort() string {
 			return col + " " + strings.ToUpper(parts[1])
 		}
 	}
+	// Will return "id ASC"
 
 	return "updated_at DESC"
 }
@@ -103,7 +106,7 @@ func (p *Pagination) GetSearchMode() string {
 
 	mode := strings.ToLower(strings.TrimSpace(p.SearchMode))
 
-	logger.Main.Info("search Mode proposed : %s", mode)
+	logger.Main.Debug("search Mode proposed : %s", mode)
 	if allowed[mode] {
 		return mode
 	}

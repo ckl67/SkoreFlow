@@ -57,11 +57,12 @@ var (
 	ErrUserMustBeConductor = errors.New("User must have the right to create an Ochestra")
 
 	// Orchestra
-	ErrOrchestraNotFound      = errors.New("Orchestra Not found")
-	ErrOrchestraNameMandatory = errors.New("Orchestra must have a name")
-	ErrOrchestraMandatory     = errors.New("Orchestra parameters missing")
-	ErrOrchestraAlreadyExists = errors.New("Orchestra already exists")
-	ErrOrchestraInvalidID     = errors.New("Orchestra Invalid ID")
+	ErrOrchestraNotFound       = errors.New("Orchestra Not found")
+	ErrOrchestraNameMandatory  = errors.New("Orchestra must have a name")
+	ErrOrchestraMandatory      = errors.New("Orchestra parameters missing")
+	ErrOrchestraAlreadyExists  = errors.New("Orchestra already exists")
+	ErrOrchestraInvalidID      = errors.New("Orchestra Invalid ID")
+	ErrOrchestraInvalidRequest = errors.New("Orchestra Invalid Request")
 
 	// SMTP
 	ErrSmtpNotConfigured = errors.New("smtp not configured")

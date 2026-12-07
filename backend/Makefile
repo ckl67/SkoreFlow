@@ -21,7 +21,7 @@ BUILD_DATE=$(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS=-ldflags="-X main.Version=$(VERSION) -X main.Commit=$(COMMIT) -X main.BuildDate=$(BUILD_DATE)"
 
 # Makefile Rules
-.PHONY: all version debug air run run-autotest build cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
+.PHONY: all version debug air air-dev run run-autotest build cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
 
 ## all: Clean, organize modules, and compile
 all: tidy build
@@ -36,6 +36,11 @@ debug:
 
 air:
 	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
+	air
+
+air-dev:
+	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
+	EXPOSE_REGISTRATION_TOKEN=true \
 	air
 
 run:

@@ -28,7 +28,7 @@ A user (USERS) can conduct one or more orchestras (ORCHESTRAS).
 The first reflex would have been to write
 
 ```go
-MembersID *uint32 `gorm:"uniqueIndex:ochestra_user" json:"membersID"`
+MembersID *uint32 `gorm:"uniqueIndex:orchestra_user" json:"membersID"`
 Members []User `gorm:"foreignKey:MembersID;references:ID`..."
 ```
 

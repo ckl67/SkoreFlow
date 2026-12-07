@@ -65,8 +65,8 @@ import (
 // GetComposersPageRequest defines pagination and filtering for composers listing.
 type GetComposersPageRequest struct {
 	PaginatedRequest
-	Name       *string `form:"name" json:"name"`
-	IsVerified *bool   `form:"isVerified" json:"isVerified"`
+	Name       *string `form:"name"`
+	IsVerified *bool   `form:"isVerified"`
 	Used       *bool   `form:"used"` // used by the userId
 }
 

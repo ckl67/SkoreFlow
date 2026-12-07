@@ -46,6 +46,7 @@ Whether you're new to SkoreFlow or an experienced developer, this documentation 
 - [Linux useful commands](./general/linux-useful.md)
 - [Go Language](./general/go.md)
 - [Go synchronous and asynchronous](./general/go-sync.md)
+- [Go gin](./general/gin.md)
 - [Python Imports, Root Folders](./general/python-Imports-rootfolder.md)
 - [JWT](./general/jwt.md)
 - [HTTP Status Codes](./general/http-status-codes.md)
