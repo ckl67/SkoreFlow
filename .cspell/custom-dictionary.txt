@@ -5,6 +5,7 @@ backend
 dotenv
 Frédéric
 frontend
+gomarkdoc
 gonic
 gorm
 Gunicorn

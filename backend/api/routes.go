@@ -108,15 +108,16 @@ func (server *Server) SetupRouter() {
 	authCtrl := controllers.NewAuthController(server.authService)
 	composerCtrl := controllers.NewComposerController(server.composerService)
 	scoreCtrl := controllers.NewScoreController(server.scoreService)
+	orchestraCtrl := controllers.NewOrchestraController(server.orchestraService)
 
 	// -------------------------------------------------------------------------------------------
 	// 6. API grouping (Versioning)
 	// -------------------------------------------------------------------------------------------
 	apiv1 := r.Group("/api/v1")
-	v1.RegisterRoutes(apiv1, authCtrl, userCtrl, composerCtrl, scoreCtrl, server.Version)
+	v1.RegisterRoutes(apiv1, authCtrl, userCtrl, composerCtrl, scoreCtrl, orchestraCtrl, server.Version)
 
 	apiv2 := r.Group("/api/v2")
-	v2.RegisterRoutes(apiv2, authCtrl, userCtrl, composerCtrl, scoreCtrl, server.Version)
+	v2.RegisterRoutes(apiv2, authCtrl, userCtrl, composerCtrl, scoreCtrl, orchestraCtrl, server.Version)
 
 	// We Set r to the "server.Router"
 	server.Router = r

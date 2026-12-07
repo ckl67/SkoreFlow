@@ -37,11 +37,12 @@ import (
 type Server struct {
 	DB *gorm.DB
 
-	authService     *services.AuthService
-	userService     *services.UserService
-	scoreService    *services.ScoreService
-	composerService *services.ComposerService
-	seederService   *services.SeederService
+	authService      *services.AuthService
+	userService      *services.UserService
+	scoreService     *services.ScoreService
+	composerService  *services.ComposerService
+	orchestraService *services.OrchestraService
+	seederService    *services.SeederService
 
 	Router  *gin.Engine
 	Version string
@@ -94,6 +95,7 @@ func (server *Server) Setup(version string, db *gorm.DB) {
 	server.userService = services.NewUserService(db, paths)
 	server.scoreService = services.NewScoreService(db, paths)
 	server.composerService = services.NewComposerService(db, paths)
+	server.orchestraService = services.NewOrchestraService(db)
 	server.seederService = services.NewSeederService(db, paths, server.composerService, server.scoreService)
 
 	// ----------------------------------------------------
@@ -106,11 +108,15 @@ func (server *Server) Setup(version string, db *gorm.DB) {
 	// `Orchestra` and `User` via a join table called
 	// `orchestra_members`.
 
-	// Orchestra.Members is explicitly linked to OrchestraMember
-	// before the schema is synchronized with the database.
+	//We have to link them
 	if err := server.DB.SetupJoinTable(&models.Orchestra{}, "Members", &models.OrchestraMember{}); err != nil {
 		logger.DB.Error("(Setup) join table setup failed: %v", err)
 	}
+
+	if err := server.DB.SetupJoinTable(&models.User{}, "Orchestras", &models.OrchestraMember{}); err != nil {
+		logger.DB.Error("(Setup) join table setup failed: %v", err)
+	}
+
 	// When foreign key constraints are in place
 	// (User, Composer, Score, Orchestra, then OrchestraMember),
 	// pass the referenced models before those that depend on them

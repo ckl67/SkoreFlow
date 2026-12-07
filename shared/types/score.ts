@@ -21,7 +21,7 @@ import { ComposerPublicResponse } from './composer';
 
 export type CreateScorePayload = {
   composerId: number;
-  scoreName: string;
+  name: string;
   releaseDate?: string;
   categories?: string;
   tags?: string;
@@ -44,7 +44,7 @@ export type ScorePublicResponse = {
   releaseDate: string;
   filePath: string;
   thumbnailPath: string;
-  uploaderId: number;
+  userId: number;
   tags: string;
   categories: string;
   informationText: string;
@@ -101,7 +101,7 @@ export type DeleteScoreResponse = {
 // ---------------------------
 
 export type UpdateScoreRequestPayload = {
-  scoreName?: string;
+  name?: string;
   composerId?: number;
   releaseDate?: string;
   categories?: string;

@@ -81,7 +81,7 @@ export default function ScoreCreatePage() {
       const res = await createScore(
         {
           composerId,
-          scoreName: name,
+          name: name,
           releaseDate: releaseDate,
           categories,
           tags,
@@ -98,7 +98,7 @@ export default function ScoreCreatePage() {
     }
   }
 
-  const scoreNameInitial = name.trim().charAt(0).toUpperCase() || '?';
+  const nameInitial = name.trim().charAt(0).toUpperCase() || '?';
 
   // Back to the correct page
   function handleBackClick() {
@@ -127,7 +127,7 @@ export default function ScoreCreatePage() {
         {/* Header */}
         <div className="flex w-full items-center gap-4 border-b border-gray-100 pb-6">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-2xl font-bold text-indigo-700 shadow-sm">
-            {scoreNameInitial}
+            {nameInitial}
           </div>
 
           <div className="min-w-0">

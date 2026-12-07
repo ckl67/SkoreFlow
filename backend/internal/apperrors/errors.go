@@ -23,7 +23,8 @@ import (
 
 var (
 	// General
-	ErrInvalidInput = errors.New("Invalid Input")
+	ErrInvalidInput   = errors.New("Invalid Input")
+	ErrInvalidRequest = errors.New("Invalid Request")
 
 	// Database
 	ErrDatabaseAccess = errors.New("Issue on Database Access")
@@ -51,6 +52,17 @@ var (
 	// User Access
 	ErrAccessForbidden       = errors.New("access forbidden")
 	ErrSelfAccountProtection = errors.New("An admin cannot delete its own account")
+
+	// User Orchestra
+	ErrUserMustBeConductor = errors.New("User must have the right to create an Ochestra")
+
+	// Orchestra
+	ErrOrchestraNotFound      = errors.New("Orchestra Not found")
+	ErrOrchestraNameMandatory = errors.New("Orchestra must have a name")
+	ErrOrchestraMandatory     = errors.New("Orchestra parameters missing")
+	ErrOrchestraAlreadyExists = errors.New("Orchestra already exists")
+	ErrOrchestraInvalidID     = errors.New("Orchestra Invalid ID")
+
 	// SMTP
 	ErrSmtpNotConfigured = errors.New("smtp not configured")
 	ErrSmtpFailed        = errors.New("smtp failed")

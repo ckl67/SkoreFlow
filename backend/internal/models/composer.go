@@ -13,6 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// See: https://gorm.io/docs/models.html
 // Composer represents a music composer stored in the database.
 //
 // Notes:
@@ -22,10 +23,13 @@ import (
 // File Storage:
 // - Picture stores the relative file path to the composer's image.
 //
+// uniqueIndex struct tag creates a unique database index on
+// a column so duplicate values aren't allowed.
+
 // Timestamps:
 // - CreatedAt is set on insert.
 // - UpdatedAt is set on insert and updated on each modification.
-
+// Gorm will rename the database composers
 type Composer struct {
 	ID          uint32    `gorm:"primaryKey;autoIncrement" json:"id"`
 	Name        string    `gorm:"size:255;not null" json:"name"`
@@ -116,7 +120,7 @@ func (c *Composer) List(
 	if isUsed != nil && *isUsed {
 		query = query.
 			Joins("JOIN scores ON scores.composer_id = composers.id").
-			Where("scores.uploader_id = ?", userId).
+			Where("scores.UserID = ?", userId).
 			Distinct("composers.*")
 	}
 

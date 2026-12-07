@@ -14,13 +14,13 @@ type CreateScoreResponse struct {
 
 type ScorePublicResponse struct {
 	ID              uint32                 `json:"id"`
-	ScoreName       string                 `json:"name"`
+	Name            string                 `json:"name"`
 	ComposerID      uint32                 `json:"composerId"`
 	Composer        ComposerPublicResponse `json:"composer"`
 	ReleaseDate     string                 `json:"releaseDate"`
 	FilePath        string                 `json:"filePath"`
 	ThumbnailPath   string                 `json:"thumbnailPath"`
-	UploaderID      uint32                 `json:"uploaderId"`
+	UserID          uint32                 `json:"userId"`
 	Tags            string                 `json:"tags"`
 	Categories      string                 `json:"categories"`
 	InformationText string                 `json:"informationText"`
@@ -64,7 +64,7 @@ type DeleteScoreResponse struct {
 func ToScorePublicResponse(score *models.Score) ScorePublicResponse {
 	return ScorePublicResponse{
 		ID:         score.ID,
-		ScoreName:  score.ScoreName,
+		Name:       score.Name,
 		ComposerID: score.ComposerID,
 
 		Composer: ToComposerPublicResponse(&score.Composer),
@@ -72,7 +72,7 @@ func ToScorePublicResponse(score *models.Score) ScorePublicResponse {
 		ReleaseDate:     score.ReleaseDate.Format("2006-01-02"),
 		FilePath:        score.FilePath,
 		ThumbnailPath:   score.ThumbnailPath,
-		UploaderID:      score.UploaderID,
+		UserID:          score.UserID,
 		Tags:            score.Tags,
 		Categories:      score.Categories,
 		InformationText: score.InformationText,

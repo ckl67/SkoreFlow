@@ -68,6 +68,10 @@ Whether you're new to SkoreFlow or an experienced developer, this documentation 
 - [Some specificities - Architecture Diagram](./backend/architecture.dio)
 - [cors explanation](./backend/cors.md)
 - [Installation](./backend/install.md)
+- Database Tables
+  - [Preload vs. Association](./backend/database/preload-association.md)
+  - [scores](./backend/database/scores.md)
+  - [orchestras](./backend/database/orchestras.md)
 - [Database migration](./backend/database.md)
 - [Automatic Code Reloading with Air](./backend/air.md)
 - [Running the Backend](./backend/run.md)

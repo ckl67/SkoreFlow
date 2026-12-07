@@ -45,7 +45,14 @@ func NewSeederService(db *gorm.DB, paths *storagepath.Paths, composerService *Co
 
 // User
 // For default avatars no file are saved
-func (s *SeederService) User(name string, email string, password string, role int, avatar string) error {
+func (s *SeederService) User(
+	name string,
+	email string,
+	password string,
+	role int,
+	avatar string,
+	canBeConductor bool,
+) error {
 	var user models.User
 
 	// 1. Check if user exists (silent check)
@@ -63,12 +70,13 @@ func (s *SeederService) User(name string, email string, password string, role in
 
 	// 3. Build admin user model
 	newUser := models.User{
-		Username:   name,
-		Email:      format.SanitizeUserEmail(email),
-		Password:   hashedPassword,
-		Role:       role,
-		Avatar:     avatar,
-		IsVerified: true,
+		Username:       name,
+		Email:          format.SanitizeUserEmail(email),
+		Password:       hashedPassword,
+		Role:           role,
+		Avatar:         avatar,
+		IsVerified:     true,
+		CanBeConductor: canBeConductor,
 	}
 
 	// 4. Persist User
@@ -204,12 +212,12 @@ func (s *SeederService) SeederScore(
 	// ---------------------------------------------------------
 
 	// Normalize score name
-	safeScoreName := format.SanitizeName(scoreName)
+	safeName := format.SanitizeName(scoreName)
 
 	// Uniqueness check
 	exists, err := models.ScoreExists(
 		s.db,
-		safeScoreName,
+		safeName,
 		composer.ID,
 		uint32(userId),
 	)
@@ -238,15 +246,15 @@ func (s *SeederService) SeederScore(
 	//		Composer   Composer `gorm:"constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"composer"`
 	// Composer is used for the GORM/preload relationship,
 	newScore := models.Score{
-		ScoreName:     strings.TrimSpace(scoreName),
-		SafeScoreName: safeScoreName,
-		ComposerID:    composer.ID,
+		Name:       strings.TrimSpace(scoreName),
+		SafeName:   safeName,
+		ComposerID: composer.ID,
 		// Normally "Composer:*composer" not mandatory - see score.go services !
 		Composer:    *composer,
 		ReleaseDate: parsedReleaseDate,
 		//	FilePath:      relativePath,
 		//	ThumbnailPath: relativeThumbnailPath,
-		UploaderID:      uint32(userId),
+		UserID:          uint32(userId),
 		Tags:            format.ParseSemicolonList(tags),
 		Categories:      format.ParseSemicolonList(categories),
 		InformationText: informationText,

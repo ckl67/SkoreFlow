@@ -21,6 +21,7 @@ func RegisterRoutes(
 	userCtrl *controllers.UserController,
 	composerCtrl *controllers.ComposerController,
 	scoreCtrl *controllers.ScoreController,
+	orchestraCtrl *controllers.OrchestraController,
 	serverVersion string,
 ) {
 
@@ -41,6 +42,9 @@ func RegisterRoutes(
 
 	// Score Routes (authenticated users only)
 	RegisterScoreRoutes(rg, scoreCtrl)
+
+	// Orchestra Routes
+	RegisterOrchestraRoutes(rg, orchestraCtrl)
 
 	// Admin Routes (admin users only)
 	RegisterAdminRoutes(rg, authCtrl, userCtrl)

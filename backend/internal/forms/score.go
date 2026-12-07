@@ -61,7 +61,7 @@ import (
 type CreateScoreRequest struct {
 	File            *multipart.FileHeader `form:"uploadFile" binding:"required"`
 	ComposerId      uint                  `form:"composerId" binding:"required"`
-	ScoreName       string                `form:"scoreName" binding:"required"`
+	Name            string                `form:"name" binding:"required"`
 	ReleaseDate     string                `form:"releaseDate"`
 	Categories      string                `form:"categories"`
 	Tags            string                `form:"tags"`
@@ -80,7 +80,7 @@ type GetScoresPageRequest struct {
 // UpdateScoreRequest defines the payload for updating an existing score.
 type UpdateScoreRequest struct {
 	File            *multipart.FileHeader `form:"uploadFile"`
-	ScoreName       *string               `form:"scoreName"`
+	Name            *string               `form:"name"`
 	ComposerId      *uint                 `form:"composerId" `
 	ReleaseDate     *string               `form:"releaseDate"`
 	Categories      *string               `form:"categories"`
@@ -116,7 +116,7 @@ type InformationTextRequest struct {
 // Validations:
 // - File is required
 // - Composer is required
-// - ScoreName is required
+// - Score Name is required
 // - File must be a PDF
 // - Max file size: 10MB
 func (req *CreateScoreRequest) ValidateForm() error {
@@ -124,7 +124,7 @@ func (req *CreateScoreRequest) ValidateForm() error {
 		return errors.New("file is required")
 	}
 
-	if strings.TrimSpace(req.ScoreName) == "" {
+	if strings.TrimSpace(req.Name) == "" {
 		return errors.New("score name is required")
 	}
 

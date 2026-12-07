@@ -32,6 +32,7 @@ var (
 	User          = New("user")
 	Score         = New("score")
 	Composer      = New("composer")
+	Orchestra     = New("ochestra")
 	DB            = New("db")
 	HTTP          = New("http")
 	API           = New("api")

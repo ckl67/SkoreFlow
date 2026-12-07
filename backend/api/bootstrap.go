@@ -59,8 +59,8 @@ func Start(version string) {
 	//	   uid connected   			 no authentication needed
 	//   admin = user id : 1 			demo = user id : 2
 	// -------------------------------------------------------------------------
-	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, domain.RoleAdmin, "users/admin.png")
-	appServer.seederService.User("demo", "", "", domain.RoleUser, "users/default.png")
+	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, domain.RoleAdmin, "users/admin.png", false)
+	appServer.seederService.User("demo", "", "", domain.RoleUser, "users/default.png", false)
 
 	// ----------------------------- DEMO ----------------------------
 	// Demo composers
@@ -156,22 +156,22 @@ func Start(version string) {
 
 	if config.Config().DevelopmentRuntime.SeedData {
 		// Users
-		appServer.seederService.User("user1", "user1@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("user2", "user2@test.com", "password123", domain.RoleUser, "users/female.png")
-		appServer.seederService.User("user3", "user3@test.com", "password123", domain.RoleUser, "users/default.png")
-		appServer.seederService.User("user6", "user6@test.com", "password123", domain.RoleUser, "users/default.png")
-		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", domain.RoleModerator, "users/moderator.png")
-		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", domain.RoleModerator, "users/moderator.png")
-		appServer.seederService.User("conductor1", "conductore1@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("conductor2", "conductore2@test.com", "password123", domain.RoleUser, "users/male.png")
+		appServer.seederService.User("user1", "user1@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("user2", "user2@test.com", "password123", domain.RoleUser, "users/female.png", false)
+		appServer.seederService.User("user3", "user3@test.com", "password123", domain.RoleUser, "users/default.png", false)
+		appServer.seederService.User("user6", "user6@test.com", "password123", domain.RoleUser, "users/default.png", false)
+		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", domain.RoleModerator, "users/moderator.png", false)
+		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", domain.RoleModerator, "users/moderator.png", false)
+		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", domain.RoleUser, "users/male.png", true)
+		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", domain.RoleUser, "users/male.png", true)
 		// conductor1 : flute , violin , piano
-		appServer.seederService.User("flute", "flute@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("violin", "violin@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("piano", "piano@test.com", "password123", domain.RoleUser, "users/male.png")
+		appServer.seederService.User("flute", "flute@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("violin", "violin@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("piano", "piano@test.com", "password123", domain.RoleUser, "users/male.png", false)
 		// conductor2 : guitar , bass , drum , piano , violin
-		appServer.seederService.User("guitar", "guitar@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("bass", "bass@test.com", "password123", domain.RoleUser, "users/male.png")
-		appServer.seederService.User("drum", "drum@test.com", "password123", domain.RoleUser, "users/male.png")
+		appServer.seederService.User("guitar", "guitar@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("bass", "bass@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("drum", "drum@test.com", "password123", domain.RoleUser, "users/male.png", false)
 
 		// Composers
 		// Files stored in ../testauto/backend/resources/composers/

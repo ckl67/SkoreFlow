@@ -122,7 +122,7 @@ curl -X POST "http://localhost:8080/api/${API_VERSION}/scores" \
   -H "Authorization: Bearer $TOKEN_USER2" \
   -F "uploadFile=@$FILE_PATH" \
   -F "composerId=$COMPOSER_ID" \
-  -F "scoreName=$NAME" \
+  -F "name=$NAME" \
   -F "releaseDate=1965-12-12T00:00:00Z" \
   -F "categories=Classical,Romantic" \
   -F "tags=Piano,Calm" \
@@ -136,7 +136,7 @@ curl -i -X POST "http://localhost:8080/api/${API_VERSION}/scores" \
   -H "Authorization: Bearer $TOKEN_USER2" \
   -F "uploadFile=@$FILE_PATH" \
   -F "composerId=$COMPOSER_ID" \
-  -F "scoreName=$NAME" \
+  -F "name=$NAME" \
   -F "releaseDate=1965-12-12T00:00:00Z" \
   -F "categories=Classical,Romantic" \
   -F "tags=Piano,Calm" \

@@ -68,8 +68,8 @@ func (p *Pagination) GetSort() string {
 		"id": "id",
 
 		// Names
-		"score_name": "name",
-		"composer":   "name", // or "safe_name" if you’d prefer to sort by safe_name
+		"name":     "name",
+		"composer": "name", // or "safe_name" if you’d prefer to sort by safe_name
 
 		// Business dates
 		"release_date": "release_date",

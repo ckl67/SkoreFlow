@@ -15,41 +15,41 @@
         }
     </style>
 </head>
-    
+
 <body>
 <div class='wrapper'>
     <div class='pad1'>
         <h1><a href="../../index.html">All files</a> / <a href="index.html">backend/helpers</a> score.ts</h1>
         <div class='clearfix'>
-            
+
             <div class='fl pad1y space-right2'>
                 <span class="strong">53.16% </span>
                 <span class="quiet">Statements</span>
                 <span class='fraction'>42/79</span>
             </div>
-        
-            
+
+
             <div class='fl pad1y space-right2'>
                 <span class="strong">38.33% </span>
                 <span class="quiet">Branches</span>
                 <span class='fraction'>23/60</span>
             </div>
-        
-            
+
+
             <div class='fl pad1y space-right2'>
                 <span class="strong">50% </span>
                 <span class="quiet">Functions</span>
                 <span class='fraction'>3/6</span>
             </div>
-        
-            
+
+
             <div class='fl pad1y space-right2'>
                 <span class="strong">52.77% </span>
                 <span class="quiet">Lines</span>
                 <span class='fraction'>38/72</span>
             </div>
-        
-            
+
+
         </div>
         <p class="quiet">
             Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
@@ -575,7 +575,7 @@ import { UpdateScoreAnnotationRequest, UpdateScoreAnnotationResponse } from '../
 // const res = await CreateScore(...)
 // --------------------------------------------------------------------------------
 async function createScore(
-  { composerId, scoreName, releaseDate, categories, tags, informationText, annotations }: CreateScorePayload,
+  { composerId, name, releaseDate, categories, tags, informationText, annotations }: CreateScorePayload,
   filePath: string,
   token: string
 ) {
@@ -587,14 +587,14 @@ async function createScore(
 <span class="cstat-no" title="statement not covered" >    throw new Error('composerId must be a positive integer');</span>
   }
 &nbsp;
-  <span class="missing-if-branch" title="if path not taken" >I</span>if (!scoreName) {
-<span class="cstat-no" title="statement not covered" >    throw new Error('scoreName is required');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!name) {
+<span class="cstat-no" title="statement not covered" >    throw new Error('name is required');</span>
   }
 &nbsp;
   const form = new FormData();
 &nbsp;
   form.append('composerId', String(composerId));
-  form.append('scoreName', scoreName);
+  form.append('name', name);
 &nbsp;
   <span class="missing-if-branch" title="else path not taken" >E</span>if (releaseDate !== undefined) {
     form.append('releaseDate', releaseDate);
@@ -719,8 +719,8 @@ async function <span class="fstat-no" title="function not covered" >UpdateScore(
 &nbsp;
   const form = <span class="cstat-no" title="statement not covered" >new FormData();</span>
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (data.scoreName !== undefined) {</span>
-<span class="cstat-no" title="statement not covered" >    form.append('scoreName', data.scoreName);</span>
+<span class="cstat-no" title="statement not covered" >  if (data.name !== undefined) {</span>
+<span class="cstat-no" title="statement not covered" >    form.append('name', data.name);</span>
   }
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  if (data.composerId !== undefined) {</span>
@@ -802,4 +802,3 @@ export { createScore, GetScoresPage, GetScore, DeleteScore, UpdateScore, UpdateS
         <script src="../../block-navigation.js"></script>
     </body>
 </html>
-    

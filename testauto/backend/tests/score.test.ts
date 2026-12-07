@@ -21,20 +21,20 @@ import { UpdateScoreAnnotations } from '../helpers/score';
 // ----------------------------------------------------------------------------
 function makeScore(
   composer_id: number,
-  score_name: string,
+  name: string,
   scoreRandomName: boolean
 ): CreateScorePayload {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  let scoreName: string;
+  let name: string;
   if (scoreRandomName) {
-    scoreName = `${score_name}-${id}`;
+    name = `${name}-${id}`;
   } else {
-    scoreName = `${score_name}`;
+    name = `${name}`;
   }
   return {
     composerId: composer_id,
-    scoreName: scoreName,
+    name: name,
     releaseDate: '1962',
     categories: '',
     tags: '',
@@ -239,7 +239,7 @@ describe('🎼 Score API - From the User Point of view', () => {
       const res = await createScore(
         {
           composerId: score.composerId,
-          scoreName: score.scoreName,
+          name: score.name,
           releaseDate: releaseDate,
           categories: score.categories,
           tags: score.tags,
@@ -275,7 +275,7 @@ describe('🎼 Score API - From the User Point of view', () => {
       const res = await createScore(
         {
           composerId: score.composerId,
-          scoreName: score.scoreName,
+          name: score.name,
           releaseDate: releaseDate,
           categories: score.categories,
           tags: score.tags,
@@ -613,7 +613,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     expect(res.data.success).toBe(true);
 
     for (const score of res.data.data!.scores) {
-      expect(score.uploaderId).toBe(USER2_ID);
+      expect(score.userId).toBe(USER2_ID);
     }
   });
 
@@ -668,7 +668,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     const update = await UpdateScore(
       score.id,
       {
-        scoreName: newName,
+        name: newName,
       },
       undefined,
       TOKEN_USER1
@@ -741,7 +741,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     const update = await UpdateScore(
       score.id,
       {
-        scoreName: newName,
+        name: newName,
         composerId: newComposerId,
       },
       undefined,
@@ -836,7 +836,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     const update = await UpdateScore(
       score.id,
       {
-        scoreName: newName,
+        name: newName,
       },
       resourceFilePath,
       TOKEN_USER1
@@ -873,7 +873,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     const update = await UpdateScore(
       score.id,
       {
-        scoreName: newName,
+        name: newName,
         composerId: newComposerId,
       },
       resourceFilePath,

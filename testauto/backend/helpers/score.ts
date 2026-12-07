@@ -21,16 +21,30 @@ import {
   GetScoreResponse,
 } from '../../../shared/types/score';
 
-import { DeleteScoreRequest, DeleteScoreResponse } from '../../../shared/types/score';
+import {
+  DeleteScoreRequest,
+  DeleteScoreResponse,
+} from '../../../shared/types/score';
 
-import { UpdateScoreAnnotationRequest, UpdateScoreAnnotationResponse } from '../../../shared/types/score';
+import {
+  UpdateScoreAnnotationRequest,
+  UpdateScoreAnnotationResponse,
+} from '../../../shared/types/score';
 // --------------------------------------------------------------------------------
 // Create Score,
 // Usage in Vitest
 // const res = await CreateScore(...)
 // --------------------------------------------------------------------------------
 async function createScore(
-  { composerId, scoreName, releaseDate, categories, tags, informationText, annotations }: CreateScorePayload,
+  {
+    composerId,
+    name,
+    releaseDate,
+    categories,
+    tags,
+    informationText,
+    annotations,
+  }: CreateScorePayload,
   filePath: string,
   token: string
 ) {
@@ -42,14 +56,14 @@ async function createScore(
     throw new Error('composerId must be a positive integer');
   }
 
-  if (!scoreName) {
-    throw new Error('scoreName is required');
+  if (!name) {
+    throw new Error('name is required');
   }
 
   const form = new FormData();
 
   form.append('composerId', String(composerId));
-  form.append('scoreName', scoreName);
+  form.append('name', name);
 
   if (releaseDate !== undefined) {
     form.append('releaseDate', releaseDate);
@@ -119,7 +133,10 @@ async function GetScoresPage(
   if (tag) params.append('tag', tag);
   if (category) params.append('category', category);
 
-  const url = params.toString().length > 0 ? `${API_URL}/scores?${params.toString()}` : `${API_URL}/scores`;
+  const url =
+    params.toString().length > 0
+      ? `${API_URL}/scores?${params.toString()}`
+      : `${API_URL}/scores`;
 
   const res = await request<GetScoresPageResponse>('GET', url, {
     token,
@@ -139,9 +156,13 @@ async function GetScoresPage(
 
 // Unique response
 async function GetScore({ scoreId }: GetScoreRequest, token: string) {
-  const res = await request<GetScoreResponse>('GET', `${API_URL}/scores/${scoreId}`, {
-    token,
-  });
+  const res = await request<GetScoreResponse>(
+    'GET',
+    `${API_URL}/scores/${scoreId}`,
+    {
+      token,
+    }
+  );
 
   console.log('\n ---> GetScore response: (status = ', res.status, ' )');
   // console.dir is a native Node.js method that allows you to display an object with color and indentation,
@@ -155,9 +176,13 @@ async function GetScore({ scoreId }: GetScoreRequest, token: string) {
 // DeleteScore
 // --------------------------------------------------------------------------------
 async function DeleteScore({ scoreId }: DeleteScoreRequest, token: string) {
-  const res = await request<DeleteScoreResponse>('DELETE', `${API_URL}/scores/${scoreId}`, {
-    token,
-  });
+  const res = await request<DeleteScoreResponse>(
+    'DELETE',
+    `${API_URL}/scores/${scoreId}`,
+    {
+      token,
+    }
+  );
 
   console.log('\n ---> DeleteScore response: (status = ', res.status, ' )');
   console.log(res.data);
@@ -184,8 +209,8 @@ async function UpdateScore(
 
   const form = new FormData();
 
-  if (data.scoreName !== undefined) {
-    form.append('scoreName', data.scoreName);
+  if (data.name !== undefined) {
+    form.append('name', data.name);
   }
 
   if (data.composerId !== undefined) {
@@ -212,11 +237,15 @@ async function UpdateScore(
     form.append('uploadFile', fs.createReadStream(filePath));
   }
 
-  const res = await request<UpdateScoreResponse>('PUT', `${API_URL}/scores/${scoreId}`, {
-    token,
-    data: form,
-    headers: form.getHeaders(),
-  });
+  const res = await request<UpdateScoreResponse>(
+    'PUT',
+    `${API_URL}/scores/${scoreId}`,
+    {
+      token,
+      data: form,
+      headers: form.getHeaders(),
+    }
+  );
 
   console.log('\nScore Update response:', res.status);
   console.dir(res.data, { depth: null, colors: true });
@@ -228,14 +257,21 @@ async function UpdateScore(
 // Update Score Annotations
 // --------------------------------------------------------------------------------
 
-async function UpdateScoreAnnotations({ scoreId, annotations }: UpdateScoreAnnotationRequest, token: string) {
+async function UpdateScoreAnnotations(
+  { scoreId, annotations }: UpdateScoreAnnotationRequest,
+  token: string
+) {
   // Don't use FormData which expects a string | Blob, whereas annotations is an Annotation[].
-  const res = await request<UpdateScoreAnnotationResponse>('PATCH', `${API_URL}/scores/${scoreId}/annotations`, {
-    token,
-    data: {
-      annotations,
-    },
-  });
+  const res = await request<UpdateScoreAnnotationResponse>(
+    'PATCH',
+    `${API_URL}/scores/${scoreId}/annotations`,
+    {
+      token,
+      data: {
+        annotations,
+      },
+    }
+  );
 
   console.log('\n update score annotations response:', res.status);
   console.log(JSON.stringify(res.data, null, 2));
@@ -247,4 +283,11 @@ async function UpdateScoreAnnotations({ scoreId, annotations }: UpdateScoreAnnot
 // EXPORT (ESM)
 // --------------------------------------------------------------------------------
 
-export { createScore, GetScoresPage, GetScore, DeleteScore, UpdateScore, UpdateScoreAnnotations };
+export {
+  createScore,
+  GetScoresPage,
+  GetScore,
+  DeleteScore,
+  UpdateScore,
+  UpdateScoreAnnotations,
+};

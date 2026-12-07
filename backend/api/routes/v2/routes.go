@@ -23,6 +23,7 @@ func RegisterRoutes(
 	userCtrl *controllers.UserController,
 	composerCtrl *controllers.ComposerController,
 	scoreCtrl *controllers.ScoreController,
+	orchestraCtrl *controllers.OrchestraController,
 	serverVersion string,
 ) {
 

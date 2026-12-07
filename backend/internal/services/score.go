@@ -99,10 +99,10 @@ func (s *ScoreService) CreateScore(uid uint32, form forms.CreateScoreRequest) (*
 	}
 
 	// 2. Normalize score name
-	safeScoreName := format.SanitizeName(form.ScoreName)
+	safeName := format.SanitizeName(form.Name)
 
 	// 3. Uniqueness check
-	exists, err := models.ScoreExists(s.db, safeScoreName, composer.ID, uid)
+	exists, err := models.ScoreExists(s.db, safeName, composer.ID, uid)
 	if err != nil {
 		return nil, err
 	}
@@ -130,15 +130,15 @@ func (s *ScoreService) CreateScore(uid uint32, form forms.CreateScoreRequest) (*
 	//			│   │    │   │   └── School to delete.pdf
 	// 5. Build model
 	score := models.Score{
-		ScoreName:     strings.TrimSpace(form.ScoreName),
-		SafeScoreName: safeScoreName,
-		ComposerID:    composer.ID,
+		Name:       strings.TrimSpace(form.Name),
+		SafeName:   safeName,
+		ComposerID: composer.ID,
 		// Normally "Composer:*composer" not mandatory - see above !
 		Composer:    *composer,
 		ReleaseDate: releaseDate,
 		//	FilePath:      relativePath,
 		//	ThumbnailPath: relativeThumbnailPath,
-		UploaderID:      uid,
+		UserID:          uid,
 		Tags:            format.ParseSemicolonList(form.Tags),
 		Categories:      format.ParseSemicolonList(form.Categories),
 		InformationText: form.InformationText,
@@ -161,7 +161,7 @@ func (s *ScoreService) CreateScore(uid uint32, form forms.CreateScoreRequest) (*
 		return nil, err
 	}
 
-	logger.Score.Debug("(CreateScore Service) score created: %s", score.SafeScoreName)
+	logger.Score.Debug("(CreateScore Service) score created: %s", score.SafeName)
 	return &score, nil
 
 }
@@ -221,12 +221,12 @@ func (s *ScoreService) StoreScorePdfThumbnail(
 	//			│   │        └─── Mozart/
 	//			│   │            └── Pour Elise.png
 
-	uid := score.UploaderID
+	uid := score.UserID
 	SafeComposerName := score.Composer.SafeName
-	safeScoreName := score.SafeScoreName
+	safeName := score.SafeName
 
-	relativePath := s.paths.ScorePdfRel(uid, SafeComposerName, safeScoreName)
-	relativeThumbnailPath := s.paths.ScoreThumbnailRel(uid, SafeComposerName, safeScoreName)
+	relativePath := s.paths.ScorePdfRel(uid, SafeComposerName, safeName)
+	relativeThumbnailPath := s.paths.ScoreThumbnailRel(uid, SafeComposerName, safeName)
 
 	uploadedPath := s.paths.ResolveDataRoot(relativePath)
 	thumbnailPath := s.paths.ResolveDataRoot(relativeThumbnailPath)
@@ -301,24 +301,24 @@ func (s *ScoreService) UpdateScore(
 
 	// logger.Score.Debug( "After fetching: Score ID=%d ComposerID=%d Composer=%s", score.ID, score.ComposerID, score.Composer.Name, ) logger.Score.Debug("New Composer ID %d", *form.ComposerId)
 
-	oldSafeScoreName := score.SafeScoreName
+	oldSafeName := score.SafeName
 	oldComposerID := score.ComposerID
 
 	// 2. Ownership check
-	if score.UploaderID != userId {
+	if score.UserID != userId {
 		logger.Score.Warn(
 			"Unauthorized modification attempt: user=%d scoreId=%d owner=%d",
 			userId,
 			scoreId,
-			score.UploaderID,
+			score.UserID,
 		)
 		return nil, apperrors.ErrAccessForbidden
 	}
 
 	// 3. Prepare new score identity
-	if form.ScoreName != nil {
-		score.ScoreName = *form.ScoreName
-		score.SafeScoreName = format.SanitizeName(*form.ScoreName)
+	if form.Name != nil {
+		score.Name = *form.Name
+		score.SafeName = format.SanitizeName(*form.Name)
 	}
 
 	if form.ComposerId != nil {
@@ -338,12 +338,12 @@ func (s *ScoreService) UpdateScore(
 	}
 
 	// 4. Check score uniqueness with final name + composer
-	if oldSafeScoreName != score.SafeScoreName ||
+	if oldSafeName != score.SafeName ||
 		oldComposerID != score.ComposerID {
 
 		exists, err := models.ScoreExists(
 			s.db,
-			score.SafeScoreName,
+			score.SafeName,
 			score.ComposerID,
 			userId,
 		)
@@ -514,8 +514,8 @@ func (s *ScoreService) UpdateAnnotations(userId uint32, scoreId uint, isDemo boo
 	}
 
 	// 2. Ownership check
-	if score.UploaderID != userId {
-		logger.Score.Warn("Unauthorized modification attempt: user=%d scoreId=%d owner=%d", userId, scoreId, score.UploaderID)
+	if score.UserID != userId {
+		logger.Score.Warn("Unauthorized modification attempt: user=%d scoreId=%d owner=%d", userId, scoreId, score.UserID)
 		return apperrors.ErrAccessForbidden
 	}
 

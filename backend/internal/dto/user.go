@@ -10,13 +10,14 @@ import (
 )
 
 type UserPublicResponse struct {
-	ID          uint32         `json:"id"`
-	Username    string         `json:"username"`
-	Email       string         `json:"email"`
-	Avatar      string         `json:"avatar"`
-	Role        int            `json:"role"`
-	IsVerified  bool           `json:"isVerified"`
-	Preferences datatypes.JSON `json:"preferences"`
+	ID             uint32         `json:"id"`
+	Username       string         `json:"username"`
+	Email          string         `json:"email"`
+	Avatar         string         `json:"avatar"`
+	Role           int            `json:"role"`
+	IsVerified     bool           `json:"isVerified"`
+	CanBeConductor bool           `json:"canBeConductor"`
+	Preferences    datatypes.JSON `json:"preferences"`
 }
 
 type ProfileUserResponse struct {
@@ -97,13 +98,14 @@ type AdminDeleteUserResponse struct {
 // --------------------------------------------------------------------------
 func ToUserPublicResponse(user *models.User) UserPublicResponse {
 	return UserPublicResponse{
-		ID:          user.ID,
-		Username:    user.Username,
-		Email:       user.Email,
-		Role:        user.Role,
-		Avatar:      user.Avatar,
-		IsVerified:  user.IsVerified,
-		Preferences: user.Preferences,
+		ID:             user.ID,
+		Username:       user.Username,
+		Email:          user.Email,
+		Role:           user.Role,
+		Avatar:         user.Avatar,
+		IsVerified:     user.IsVerified,
+		CanBeConductor: user.CanBeConductor,
+		Preferences:    user.Preferences,
 	}
 }
 

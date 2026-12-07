@@ -22,7 +22,7 @@ var BuildDate = "Date (pending)"
 // Main
 func main() {
 	// Logger initialization
-	// Refer to logger/module.go for the list of available modules.
+	// Refer to logger/logger.go for the list of available modules.
 
 	// -------------------------------------------------------------------------------------------
 	// --- WARNING: LOGS ARE DISPLAYED IN THE TERMINAL WINDOW WHERE THE SERVER IS RUNNING ---
@@ -36,6 +36,7 @@ func main() {
 	logger.SetModuleLevel("user", "info")
 	logger.SetModuleLevel("score", "info")
 	logger.SetModuleLevel("composer", "info")
+	logger.SetModuleLevel("orchestra", "debug")
 	logger.SetModuleLevel("db", "info")
 	logger.SetModuleLevel("http", "info")
 	logger.SetModuleLevel("api", "info")

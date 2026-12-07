@@ -166,3 +166,25 @@ func (c *User) List(db *gorm.DB, pagination *Pagination, userID uint32) (*Pagina
 	pagination.Rows = users
 	return pagination, nil
 }
+
+// JoinOrchestra adds the user to an orchestra via orchestra_members.
+func (u *User) JoinOrchestra(db *gorm.DB, orchestra *Orchestra) error {
+	return db.Model(u).Association("Orchestras").Append(orchestra)
+}
+
+// LeaveOrchestra removes the user from an orchestra without deleting the orchestra.
+func (u *User) LeaveOrchestra(db *gorm.DB, orchestra *Orchestra) error {
+	return db.Model(u).Association("Orchestras").Delete(orchestra)
+}
+
+// ListOrchestras returns all orchestras where the user is registered as a member.
+func (u *User) ListOrchestras(db *gorm.DB) ([]Orchestra, error) {
+	var orchestras []Orchestra
+	err := db.Model(u).Association("Orchestras").Find(&orchestras)
+	return orchestras, err
+}
+
+// CountOrchestras returns the number of orchestras where the user is a member.
+func (u *User) CountOrchestras(db *gorm.DB) int64 {
+	return db.Model(u).Association("Orchestras").Count()
+}

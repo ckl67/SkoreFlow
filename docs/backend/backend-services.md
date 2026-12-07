@@ -22,7 +22,7 @@ const (
 )
 ```
 
-# services
+## services
 
 ```go
 import "."
@@ -36,13 +36,13 @@ cspell:ignore gorm datatypes storagepath
 
 cspell:ignore gorm storagepath
 
-## Index
+## Index 2
 
 - [domain](#domain)
   - [Index](#index)
   - [Constants](#constants)
-- [services](#services)
-  - [Index](#index-1)
+  - [services](#services)
+  - [Index 2](#index-2)
   - [type AuthService](#type-authservice)
     - [func NewAuthService](#func-newauthservice)
     - [func (\*AuthService) AdmEnabledSmtp](#func-authservice-admenabledsmtp)
@@ -532,7 +532,7 @@ Composer
 ### func \(\*SeederService\) SeederScore
 
 ```go
-func (s *SeederService) SeederScore(composerName string, scoreName string, releaseDate string, tags string, categories string, informationText string, annotations datatypes.JSON, partitionFilePath string, demo bool, userId int32) error
+func (s *SeederService) SeederScore(composerName string, name string, releaseDate string, tags string, categories string, informationText string, annotations datatypes.JSON, partitionFilePath string, demo bool, userId int32) error
 ```
 
 creation workflow of a score. Score creates a demo or test score during application startup.
@@ -619,7 +619,7 @@ func (s *UserService) AvatarFile(userID uint32) (string, error)
 
 =====================================
 
-```
+```shell
 c.File("/storage/users/user-42.png")
 ```
 

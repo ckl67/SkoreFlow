@@ -23,7 +23,7 @@ import { logger } from '../../../logger/logger';
 export async function createScore(
   {
     composerId,
-    scoreName,
+    name,
     releaseDate,
     categories,
     tags,
@@ -39,14 +39,14 @@ export async function createScore(
     throw new Error('composerId must be a positive integer');
   }
 
-  if (!scoreName) {
-    throw new Error('scoreName is required');
+  if (!name) {
+    throw new Error('name is required');
   }
 
   const form = new FormData();
 
   form.append('composerId', String(composerId));
-  form.append('scoreName', scoreName);
+  form.append('name', name);
 
   if (releaseDate !== undefined) {
     form.append('releaseDate', releaseDate);

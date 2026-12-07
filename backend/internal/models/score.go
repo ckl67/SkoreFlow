@@ -14,30 +14,40 @@ import (
 	"gorm.io/gorm"
 )
 
+// See: https://gorm.io/docs/models.html
 // Score represents a musical score stored in the database.
 //
 // Notes:
 // - GORM tags (gorm:"...") define database schema and constraints.
 // - JSON tags (json:"...") define API serialization.
 //
-// File Storage:
-// - FilePath stores the relative pdf file path for the score
-//
 // Timestamps:
 // - CreatedAt is set on insert.
 // - UpdatedAt is set on insert and updated on each modification.
 // via : OnDelete:RESTRICT
 // -	We cannot delete the composer whilst there are scores that reference them.
+// Gorm will rename the database : scores
 type Score struct {
-	ID            uint32 `gorm:"primary_key;auto_increment" json:"id"`
-	ScoreName     string `gorm:"size:255;not null" json:"score_name"`
-	SafeScoreName string `gorm:"size:255;uniqueIndex:idx_score_user"`
+	ID       uint32 `gorm:"primary_key;auto_increment" json:"id"`
+	Name     string `gorm:"size:255;not null" json:"name"`
+	SafeName string `gorm:"size:255;uniqueIndex:idx_score_user"`
 
+	// The field `Composer Composer with foreignKey:ComposerID;references:ID`
+	// 	is a GORM relationship (for `Preload("Composer")` or
+	// 	the `OnUpdate`/`OnDelete` constraints),
+	// not an additional column in the `scores` table.
 	// Foreign key to Composer
 	//  - ComposerID is the actual foreign key stored in the scores table.
 	// 		: identifies the composer in the database
 	// 	- Composer is the GORM relationship that allows you to manipulate the associated composer.
 	// 		: represents the associated Composer object
+	//  This can be done implicit
+	//		For ‘Composer’ (type ‘Composer’), GORM looks for a field named ‘ComposerID’
+	// 		in ‘Score’.
+	//		It associates ‘Score.ComposerID’ with the primary key
+	// 		‘ID’ in ‘Composer’.
+	//  However we will do it explicitly with : foreignKey:ComposerID;references:ID
+	// -----------------
 	// To retrieve a score along with its composer, we need to
 	// 		Preload("Composer")
 	// Foreign key is not required because we are dealing about an external model : composer
@@ -45,13 +55,18 @@ type Score struct {
 	// Composer is a structure, not a pointer. This means that you always have a Composer
 	// value, even if it has not yet been loaded using Preload.
 
+	// index: creates a standard (non-unique) index on this column
+	// only to speed up searches
+
 	ComposerID uint32   `gorm:"not null;index;uniqueIndex:idx_score_user" json:"composer_id"`
-	Composer   Composer `gorm:"constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"composer"`
+	Composer   Composer `gorm:"foreignKey:ComposerID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"composer"`
+
+	UserID uint32 `gorm:"uniqueIndex:idx_score_user" json:"user_id"`
+	User   User   `gorm:"foreignKey:UserID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"user"`
 
 	ReleaseDate     time.Time `gorm:"column:release_date;index;not null" json:"release_date"`
 	FilePath        string    `gorm:"column:file_path;not null" json:"file_path"`
 	ThumbnailPath   string    `gorm:"column:thumbnail_path;not null" json:"thumbnail_path"`
-	UploaderID      uint32    `gorm:"not null;uniqueIndex:idx_score_user"`
 	Tags            string    `gorm:"type:TEXT" json:"tags"`
 	Categories      string    `gorm:"type:TEXT" json:"categories"`
 	InformationText string    `gorm:"type:TEXT" json:"information_text"`
@@ -133,7 +148,7 @@ func ScoreExists(db *gorm.DB, safeName string, composerID uint32, userID uint32)
 	var count int64
 
 	err := db.Model(&Score{}).
-		Where("safe_score_name = ? AND composer_id = ? AND uploader_id = ?",
+		Where("safe_name = ? AND composer_id = ? AND user_id = ?",
 			safeName, composerID, userID).
 		Count(&count).Error
 
@@ -179,7 +194,7 @@ func (s *Score) List(
 	// This avoids problem as `composers` and `scores` share is_demo
 	query := db.Model(&Score{}).
 		Preload("Composer").
-		Where("scores.uploader_id = ?", userID).
+		Where("scores.user_id = ?", userID).
 		Where("scores.is_demo = ?", isDemo)
 
 	// JOIN is required for composer filtering or composer sorting.
@@ -227,7 +242,7 @@ func (s *Score) List(
 			searchTerm = "%" + *search + "%"
 		}
 		query = query.Where(
-			"(scores.score_name LIKE ? OR scores.safe_score_name LIKE ?)",
+			"(scores.name LIKE ? OR scores.safe_name LIKE ?)",
 			searchTerm,
 			searchTerm,
 		)
@@ -270,10 +285,10 @@ func getScoreSort(sort string) string {
 	case "id desc":
 		return "scores.id DESC"
 
-	case "score_name asc":
-		return "scores.score_name ASC"
-	case "score_name desc":
-		return "scores.score_name DESC"
+	case "name asc":
+		return "scores.name ASC"
+	case "name desc":
+		return "scores.name DESC"
 
 	case "composer asc":
 		return "composers.safe_name ASC"
@@ -305,7 +320,7 @@ func FindScoreByID(db *gorm.DB, userId uint32, scoreId uint, isDemo bool) (*Scor
 	// Base query
 	query := db.Model(&Score{}).
 		Preload("Composer").
-		Where("scores.uploader_id = ?", userId).
+		Where("scores.user_id = ?", userId).
 		Where("scores.is_demo = ?", isDemo)
 
 	var score Score
