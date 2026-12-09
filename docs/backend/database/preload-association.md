@@ -1,25 +1,324 @@
-## GORM `Preload` vs. `Association` & Key Takeaways
+# GORM: Preload vs Association
 
-### 1. `Preload` vs. `Association`
+## 1. Introduction
 
-| Aspect              | `Preload`                                                                      | `Association`                                                                                        | Guideline                                                                    |
-| :------------------ | :----------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| **Primary purpose** | Loads related records into struct fields when reading (`SELECT` + `IN (...)`). | Mutates or queries join/association links (`Append`, `Delete`, `Replace`, `Clear`, `Count`, `Find`). | Use `Preload` for reads; use `Association` for writes (`Append` / `Delete`). |
-| **Query control**   | Supports custom scope functions (`Order`, `Where`, nested `Preload`).          | Simpler API for adding/removing links; less flexible for complex read queries.                       | Prefer `Preload` so all reads follow one consistent pattern.                 |
-| **Typical usage**   | `db.Preload("Conductor").Preload("Members").First(&orchestra, id)`             | `db.Model(&orchestra).Association("Members").Append(&user)`                                          | Avoid duplicating read helpers with both `Preload` and `Association`.        |
+GORM provides two mechanisms to work with model relationships:
 
-- **Why `Preload` is preferred for reads:** It loads the full aggregate (such as an `Orchestra` with its `Conductor` and `Members`) in one coordinated call and gives full control over ordering, filtering, and nested preloads.
-- **When `Association` is still useful:** Adding (`Append`) or removing (`Delete`) rows in `orchestra_members` without manually constructing join structs or touching unrelated fields.
-- **Checking a single member (`HasMember`):** Instead of preloading all members just to check one user, query `orchestra_members` directly for `(orchestra_id, user_id)`.
+- **Preload**: retrieves associated records when querying a model.
+- **Association**: operates directly on the relationships between already identified model records.
+
+Although both mechanisms deal with relationships, they serve different purposes.
+
+The main distinction is:
+
+- `Preload` is primarily used to **read related data**.
+- `Association` is used to **query, count, add, remove, or otherwise manage relationships**.
 
 ---
 
-### 2. Core Architecture & GORM Takeaways
+## 2. Preload: Loading Associated Records
 
-- **Two distinct `USERS` <-> `ORCHESTRAS` relationships:**
-  - **1..N (`ConductorID`):** One conductor per orchestra (`ON DELETE RESTRICT` / `ON UPDATE CASCADE`); a user can conduct multiple orchestras.
-  - **M..N (`orchestra_members`):** A real SQL join table linking multiple users to multiple orchestras, with **no** `members` or `orchestra_members` column on `orchestras` or `users`.
-- **Composite primary key & metadata:** `OrchestraMember` uses a composite primary key on `(OrchestraID, UserID)` to prevent duplicate `(orchestra_id, user_id)` pairs while storing metadata such as `CreatedAt`.
-- **Bidirectional `SetupJoinTable`:** Configure `SetupJoinTable` after migrations for both `Orchestra.Members` and `User.Orchestras` pointing to `&models.OrchestraMember{}` so `CreatedAt` and join rules work in both directions.
-- **Omitting associations on create/update:** Use `.Omit("Conductor", "Members")` on `Create` and `Save` so GORM does not accidentally create or alter associated rows during base record persistence.
-- **Service-layer business rules:** Keep domain checks (such as conductor permissions, user existence, or `orchestraID == userID` rules) and multi-step transactions (`s.db.Transaction`) in the service layer rather than relying solely on database constraints.
+### Purpose Preload
+
+`Preload` allows GORM to automatically retrieve associated records when loading a model.
+
+It is particularly useful when an API response requires a model together with its related entities.
+
+### Example: Orchestra
+
+An orchestra has:
+
+- One conductor (`Conductor`).
+- Multiple musicians (`Members`).
+
+The relationship between `Orchestra` and `User` is defined as many-to-many through the `orchestra_members` join table.
+
+```go
+func (o *Orchestra) FindByIDWithDetails(db *gorm.DB, id uint32) error {
+    return db.
+        Preload("Conductor").
+        Preload("Members").
+        First(o, id).Error
+}
+```
+
+### What happens internally?
+
+When executing this query, GORM performs separate SQL queries:
+
+1. Retrieves the orchestra from the `orchestras` table.
+2. Retrieves its conductor from the `users` table.
+3. Retrieves its members through the `orchestra_members` join table and the `users` table.
+
+Conceptually:
+
+```sql
+-- 1. Retrieve the orchestra
+SELECT * FROM orchestras WHERE id = ?;
+
+-- 2. Retrieve its conductor
+SELECT * FROM users WHERE id = ?;
+
+-- 3. Retrieve its members
+SELECT * FROM users
+JOIN orchestra_members
+    ON orchestra_members.user_id = users.id
+WHERE orchestra_members.orchestra_id = ?;
+```
+
+The exact SQL generated by GORM may vary depending on the relationship and database dialect.
+
+After execution, the `Orchestra` instance contains its associated data:
+
+```go
+orchestra.Conductor
+orchestra.Members
+```
+
+### Filtering and ordering preloaded records
+
+Preload also supports additional query conditions.
+
+For example, to retrieve members ordered by username:
+
+```go
+Preload("Members", func(db *gorm.DB) *gorm.DB {
+    return db.Order("user_name ASC")
+})
+```
+
+### Important characteristics
+
+- Preload retrieves associated records.
+- It does not add or remove relationships.
+- It does not delete associated records.
+- It is generally used when building complete models for API responses.
+- It can load multiple relationships in a single model query operation.
+
+---
+
+## 3. Association: Managing Model Relationships
+
+### Purpose Association
+
+The Association API provides methods to work directly with relationships between existing model records.
+
+Unlike Preload, Association does not require the associated records to be loaded into the model's fields beforehand.
+
+It uses the relationship definition in the model to identify the relevant records.
+
+### Example: Orchestra Members
+
+The relationship is defined in the `Orchestra` model:
+
+```go
+Members []User `gorm:"many2many:orchestra_members;" json:"-"`
+```
+
+GORM knows that this relationship uses the `orchestra_members` join table.
+
+To access this relationship:
+
+```go
+db.Model(o).Association("Members")
+```
+
+Here:
+
+- `Model(o)` identifies the source orchestra.
+- `Association("Members")` identifies the relationship to operate on.
+
+### 3.1 Adding a member
+
+```go
+func (o *Orchestra) AddMember(db *gorm.DB, member *User) error {
+    return db.Model(o).Association("Members").Append(member)
+}
+```
+
+GORM creates a relationship in the `orchestra_members` table.
+
+The existing user is not duplicated or recreated.
+
+### 3.2 Removing a member
+
+```go
+func (o *Orchestra) RemoveMember(db *gorm.DB, member *User) error {
+    return db.Model(o).Association("Members").Delete(member)
+}
+```
+
+This removes the relationship between the orchestra and the user.
+
+**Important:** The user record itself is not deleted.
+
+Only the corresponding association is removed.
+
+### 3.3 Counting members
+
+```go
+func (o *Orchestra) CountMembers(db *gorm.DB) int64 {
+    return db.Model(o).Association("Members").Count()
+}
+```
+
+This counts the members associated with the orchestra without loading all their records.
+
+### 3.4 Retrieving members
+
+```go
+func (o *Orchestra) ListMembers(db *gorm.DB) ([]User, error) {
+    var members []User
+
+    err := db.Model(o).
+        Association("Members").
+        Find(&members)
+
+    return members, err
+}
+```
+
+This retrieves the associated users directly through the Association API.
+
+There is no need to preload the members first.
+
+### 3.5 Checking whether a member belongs to an orchestra
+
+```go
+func (o *Orchestra) FindMemberByID(
+    db *gorm.DB,
+    memberID uint32,
+) (int64, error) {
+
+    assoc := db.Model(o).
+        Where("users.id = ?", memberID).
+        Association("Members")
+
+    if assoc.Error != nil {
+        return 0, assoc.Error
+    }
+
+    return assoc.Count(), nil
+}
+```
+
+This checks the relationship without loading the complete member list.
+
+---
+
+## 4. Preload vs Association: Comparison
+
+| Feature                      | Preload                 | Association                               |
+| ---------------------------- | ----------------------- | ----------------------------------------- |
+| Main purpose                 | Load related records    | Work with relationships                   |
+| Retrieve associated records  | Yes                     | Yes                                       |
+| Add a relationship           | No                      | Yes (`Append`)                            |
+| Remove a relationship        | No                      | Yes (`Delete`)                            |
+| Count relationships          | Not its primary purpose | Yes (`Count`)                             |
+| Requires a source model      | No, works with queries  | Yes, requires a model instance            |
+| Loads data into model fields | Yes                     | Only when using `Find` with a destination |
+| Typical use                  | API responses           | Relationship management                   |
+
+---
+
+## 5. Important: Preload and Association Are Not Mutually Exclusive
+
+Both mechanisms can be used in the same application, but they should not be confused.
+
+For example:
+
+```go
+var orchestra Orchestra
+
+// Load the orchestra and its members.
+err := db.Preload("Members").First(&orchestra, id).Error
+if err != nil {
+    return err
+}
+
+// Add another member.
+err = orchestra.AddMember(db, newMember)
+```
+
+The first operation retrieves data.
+
+The second operation modifies the relationship.
+
+There is no requirement to preload the members before using `Association("Members")`.
+
+---
+
+## 6. Practical Guidelines for SkoreFlow
+
+Within the SkoreFlow backend, the following conventions should be applied:
+
+### Use Preload when
+
+- Retrieving an orchestra with its conductor and members.
+- Building an API response that requires associated user information.
+- Retrieving related entities together with their parent model.
+
+Example:
+
+```go
+db.Preload("Conductor").
+   Preload("Members").
+   First(&orchestra, id)
+```
+
+### Use Association when
+
+- Adding a musician to an orchestra.
+- Removing a musician from an orchestra.
+- Counting orchestra members.
+- Checking whether a musician belongs to an orchestra.
+- Retrieving members independently of a complete orchestra query.
+
+Example:
+
+```go
+db.Model(&orchestra).
+   Association("Members").
+   Append(&member)
+```
+
+### Use standard SQL queries when
+
+Neither Preload nor Association is necessarily the best choice for complex filtering, searching, sorting, or pagination across multiple tables.
+
+For example, retrieving orchestras based on a member's name:
+
+```go
+db.Model(&Orchestra{}).
+    Joins("JOIN orchestra_members ON orchestra_members.orchestra_id = orchestras.id").
+    Joins("JOIN users ON users.id = orchestra_members.user_id").
+    Where("users.name LIKE ?", searchTerm).
+    Distinct("orchestras.*").
+    Find(&orchestras)
+```
+
+This is a relational filtering operation, not a relationship-loading operation.
+
+Preload can then be added if the resulting orchestras must also contain their members.
+
+---
+
+## 7. Summary
+
+Think of the two mechanisms as follows:
+
+**Preload = Load related data.**
+
+It answers the question:
+
+_When I retrieve this orchestra, which related records should GORM also load?_
+
+**Association = Operate on relationships.**
+
+It answers the question:
+
+_What do I want to do with the relationship between this orchestra and its members?_
+
+For SkoreFlow, this distinction is particularly important because an orchestra does not own its musicians. It only maintains relationships with existing users through the `orchestra_members` join table.
+
+Removing a musician from an orchestra must therefore remove the association, not the user itself.

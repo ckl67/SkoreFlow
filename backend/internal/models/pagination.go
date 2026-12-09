@@ -71,6 +71,9 @@ func (p *Pagination) GetSort() string {
 		"name":     "name",
 		"composer": "composer", // or "safe_name" if you’d prefer to sort by safe_name
 
+		// OrchestraMember
+		"member": "name", // will corresponds to one of the OrchestraMember "user-id" name !
+
 		// Business dates
 		"release_date": "release_date",
 

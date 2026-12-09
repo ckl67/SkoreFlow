@@ -50,6 +50,8 @@ sudo su - skoreflow
   # ---------------------
   cd /opt/skoreflow/frontend
   # check .env !
+  # -- tells npm to stop parsing its own options and to pass everything that
+  # follows directly to the command being executed
   npm exec -w frontend -- vite
 
    ➜  Network: http://137.74.168.176:5173/

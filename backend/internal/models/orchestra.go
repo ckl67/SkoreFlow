@@ -1,10 +1,17 @@
 package models
 
 import (
+	"backend/infrastructure/logger"
 	"time"
 
 	"gorm.io/gorm"
 )
+
+// Repository / Model design rule:
+// - Use a package-level function when querying or operating across the table
+//   without relying on a specific entity instance (e.g., ExistsByName(db, name)).
+// - Use a pointer receiver method when acting on or using the state of a
+//   specific entity instance (e.g., (c *Composer) Delete(db) using c.ID).
 
 // ---------------------------------------------------------
 // An orchestra may have several musicians (Users), and
@@ -53,6 +60,8 @@ type Orchestra struct {
 	// OrchestraMember --> Gorm will create table orchestra_members
 
 	Members []User `gorm:"many2many:orchestra_members;" json:"-"`
+
+	IsDemo bool `gorm:"default:false" json:"is_demo"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -119,6 +128,22 @@ func (o *Orchestra) RemoveMember(db *gorm.DB, member *User) error {
 	return db.Model(o).Association("Members").Delete(member)
 }
 
+// FindMemberByID checks whether a user with memberId is already a member of orchestra o.
+// Returns the matching count (0 or 1), nil if found.
+func (o *Orchestra) FindMemberByID(db *gorm.DB, memberId uint32) (int64, error) {
+	if o == nil || o.ID == 0 || memberId == 0 {
+		return 0, gorm.ErrRecordNotFound
+	}
+
+	assoc := db.Model(o).Where("users.id = ?", memberId).Association("Members")
+	if assoc.Error != nil {
+		return 0, assoc.Error
+	}
+
+	count := assoc.Count()
+	return count, nil
+}
+
 // ListMembers loads and returns the members of the orchestra.
 func (o *Orchestra) ListMembers(db *gorm.DB) ([]User, error) {
 	var members []User
@@ -132,8 +157,70 @@ func (o *Orchestra) CountMembers(db *gorm.DB) int64 {
 }
 
 // ListConductedOrchestras returns all orchestras conducted by the user.
-func (u *User) ListConductedOrchestras(db *gorm.DB) ([]Orchestra, error) {
+func (u *Orchestra) ListConductedOrchestras(db *gorm.DB) ([]Orchestra, error) {
 	var orchestras []Orchestra
 	err := db.Where("conductor_id = ?", u.ID).Find(&orchestras).Error
 	return orchestras, err
+}
+
+// ListOrchestras retrieves orchestras with pagination and optional filters:
+// - search: matches orchestra name or safe_name
+// - memberName: matches a member's name in the users table via orchestra_members
+func ListOrchestras(
+	db *gorm.DB,
+	pagination *Pagination,
+	search *string,
+	memberName *string,
+	isDemo bool,
+) (*Pagination, error) {
+	var orchestras []*Orchestra
+
+	query := db.Model(&Orchestra{}).
+		Preload("Members").
+		Where("orchestras.is_demo = ?", isDemo)
+
+	// 1. Filter by orchestra name / safe_name
+	if search != nil && *search != "" {
+		logger.DB.Info("search %s SearchMode %s", *search, pagination.SearchMode)
+		searchTerm := buildSearchTerm(*search, pagination.SearchMode)
+		query = query.Where(
+			"(orchestras.name LIKE ? OR orchestras.safe_name LIKE ?)",
+			searchTerm,
+			searchTerm,
+		)
+	}
+
+	// 2. Filter by member name via orchestra_members -> users
+	if memberName != nil && *memberName != "" {
+		logger.DB.Info("memberName %s SearchMode %s", *memberName, pagination.SearchMode)
+		memberTerm := buildSearchTerm(*memberName, pagination.SearchMode)
+		query = query.
+			Joins("JOIN orchestra_members ON orchestra_members.orchestra_id = orchestras.id").
+			Joins("JOIN users ON users.id = orchestra_members.user_id").
+			Where("users.name LIKE ?", memberTerm).
+			Distinct("orchestras.*")
+	}
+
+	// 3. Apply pagination scope
+	err := query.Scopes(paginate(pagination, query, pagination.Sort, "orchestras")).
+		Find(&orchestras).Error
+	if err != nil {
+		return nil, err
+	}
+
+	pagination.Rows = orchestras
+	return pagination, nil
+}
+
+func buildSearchTerm(value, mode string) string {
+	switch mode {
+	case "startsWith":
+		return value + "%"
+	case "exact":
+		return value
+	case "contains":
+		fallthrough
+	default:
+		return "%" + value + "%"
+	}
 }

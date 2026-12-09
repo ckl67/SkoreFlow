@@ -94,6 +94,8 @@ erDiagram
 | 1   | alice     | `alice@example.com` |
 | 2   | bob       | `bob@example.com`   |
 | 3   | chloe     | `chloe@example.com` |
+| 4   | michel    | `sara@example.com`  |
+| 5   | sarah     | `sarah@example.com` |
 
 ### Table Orchestras
 
@@ -104,10 +106,10 @@ erDiagram
 
 ### Table orchestra_members
 
-| orchestra_id | user_id | created_at | meaning                      |
-| ------------ | ------- | ---------- | ---------------------------- |
-| 10           | 1       | **         | Alice member of orchestra 10 |
-| 10           | 2       | **         | Bob member of orchestra 10   |
-| 20           | 1       | **         | Alice member of orchestra 20 |
-| 20           | 2       | **         | Bob member of orchestra 20   |
-| 20           | 3       | **         | Chloe member of orchestra 20 |
+| orchestra_id | user_id | created_at | meaning                       |
+| ------------ | ------- | ---------- | ----------------------------- |
+| 10           | 2       | **         | Bob member of orchestra 10    |
+| 10           | 5       | **         | Sarah member of orchestra 10  |
+| 20           | 1       | **         | Alice member of orchestra 20  |
+| 20           | 2       | **         | Bob member of orchestra 20    |
+| 20           | 4       | **         | Michel member of orchestra 20 |

@@ -38,6 +38,8 @@ curl -H "Authorization: Bearer $TOKEN_CONDUCTOR1" http://localhost:8080/api/${AP
 NAME="Orchestra of Paris"
 NAME="Orchestra of Strasbourg"
 NAME="Groupe Christian"
+NAME="Philharmonic"
+NAME="Chamber Orchestra"
 
 # Because no file, preferable application/json
 
@@ -54,7 +56,7 @@ curl -s -X POST "http://localhost:8080/api/${API_VERSION}/orchestras" \
 
 ```shell
 # Add to ORCHESTRA_ID
-ORCHESTRA_ID="1"
+ORCHESTRA_ID="7"
 
 # uidAdmin      uint32 = 1
 # uidDemo       uint32 = 2
@@ -62,7 +64,7 @@ ORCHESTRA_ID="1"
 # uidUser2      uint32 = 4
 # uidUser3      uint32 = 5
 # uidUser6      uint32 = 6
-memberId=3
+userID=6
 
 curl -s -X POST "http://localhost:8080/api/${API_VERSION}/orchestras/${ORCHESTRA_ID}/members" \
   -H "Content-Type: application/json" \
@@ -75,4 +77,21 @@ curl -i -X POST "http://localhost:8080/api/${API_VERSION}/orchestras/${ORCHESTRA
   -H "Authorization: Bearer ${TOKEN_CONDUCTOR1}" \
   -d "{\"memberId\":${userID}}"
 
+```
+
+## List Orchestra
+
+```bash
+curl -s -X GET "http://localhost:8080/api/${API_VERSION}/orchestras?page=1&limit=20" \
+  -H "Authorization: Bearer $TOKEN_CONDUCTOR1" \
+  -H "Accept: application/json" | jq
+```
+
+```bash
+curl -s -G "http://localhost:8080/api/${API_VERSION}/orchestras" \
+  -H "Authorization: Bearer $TOKEN_CONDUCTOR1" \
+  --data-urlencode "page=1" \
+  --data-urlencode "limit=20" \
+  --data-urlencode "member=User2" \
+  --data-urlencode "searchMode=contains" | jq
 ```

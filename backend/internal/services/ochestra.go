@@ -77,52 +77,106 @@ func (s *OrchestraService) CreateOrchestra(
 	return &orchestra, nil
 }
 
-// AddMember adds a user to an orchestra after verifying
-// conductor permissions and entities.
-// Return only Orchestra
+// AddMember adds a user to an orchestra idempotently.
+// Returns the orchestra, whether the user was already a member, and any technical/domain error.
 func (s *OrchestraService) AddMember(
 	uid uint32,
 	userRole int,
 	orchestraID uint32,
 	memberUserID uint32,
-) (*models.Orchestra, error) {
+) (*models.Orchestra, bool, error) {
 
 	logger.Orchestra.Debug("(AddMember Service) UID=%d Role=%d OrchestraID=%d MemberUserID=%d", uid, userRole, orchestraID, memberUserID)
 
 	// 1. Only a user with CanBeConductor=true can add members
 	conductor := models.User{}
 	if err := conductor.FindByID(s.db, uid); err != nil {
-		return nil, apperrors.ErrUserNotFound
+		return nil, false, apperrors.ErrUserNotFound
 	}
 	if !conductor.CanBeConductor {
-		return nil, apperrors.ErrUserMustBeConductor
+		return nil, false, apperrors.ErrUserMustBeConductor
 	}
 
 	// 2. Mandatory IDs validation
 	if orchestraID == 0 || memberUserID == 0 {
-		return nil, apperrors.ErrOrchestraMandatory
+		return nil, false, apperrors.ErrOrchestraMandatory
 	}
 
 	// 3. Load orchestra and verify conductor ownership
 	orchestra := models.Orchestra{}
 	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
-		return nil, apperrors.ErrOrchestraNotFound
+		return nil, false, apperrors.ErrOrchestraNotFound
 	}
 	if orchestra.ConductorID != uid {
-		return nil, apperrors.ErrAccessForbidden
+		return nil, false, apperrors.ErrAccessForbidden
 	}
 
 	// 4. Load target user to add
 	member := models.User{}
 	if err := member.FindByID(s.db, memberUserID); err != nil {
-		return nil, apperrors.ErrUserNotFound
+		return nil, false, apperrors.ErrUserNotFound
 	}
 
-	// 5. Persist membership via GORM association (orchestra_members)
+	// 5. Check existing membership idempotently
+	count, err := orchestra.FindMemberByID(s.db, member.ID)
+	if err != nil {
+		logger.Orchestra.Error("(AddMember Service) failed to check existing membership: %v", err)
+		return nil, false, err
+	}
+	if count > 0 {
+		logger.Orchestra.Debug("(AddMember Service) user %d is already a member of orchestra %d", member.ID, orchestra.ID)
+		return &orchestra, true, nil
+	}
+
+	// 6. Persist membership via GORM association (orchestra_members)
 	if err := orchestra.AddMember(s.db, &member); err != nil {
 		logger.Orchestra.Error("(AddMember Service) failed to add member: %v", err)
+		return nil, false, err
+	}
+
+	return &orchestra, false, nil
+}
+
+// GetOrchestrasPage
+// Retrieves a paginated list of orchestras based on search criteria.
+func (s *OrchestraService) GetOrchestrasPage(userID uint32, isDemo bool, form forms.GetOrchestrasPageRequest) (*models.Pagination, error) {
+
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.Limit <= 0 {
+		form.Limit = 10
+	}
+
+	pagination := models.Pagination{
+		Sort:       form.SortBy,
+		SearchMode: form.SearchMode,
+		Limit:      form.Limit,
+		Page:       form.Page,
+	}
+
+	// Verify allowed Sort & SearchMode
+	pagination.Sort = pagination.GetSort()
+	pagination.SearchMode = pagination.GetSearchMode()
+
+	logger.Orchestra.Debug("(Service - GetOrchestrasPage): sort=%s searchMode=%s ",
+		pagination.Sort,
+		pagination.SearchMode)
+
+	// form.Name or form.Member can be nil
+	result, err := models.ListOrchestras(s.db, &pagination, form.Name, form.Member, isDemo)
+	if err != nil {
+		logger.Orchestra.Error("Failed to list orchestras: %v", err)
 		return nil, err
 	}
 
-	return &orchestra, nil
+	if result == nil || len(result.Rows.([]*models.Orchestra)) == 0 {
+		if form.Name != nil {
+			logger.Orchestra.Warn("No orchestras found for search: %s", *form.Name)
+		} else {
+			logger.Orchestra.Warn("No orchestras found")
+		}
+	}
+
+	return result, err
 }

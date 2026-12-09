@@ -51,15 +51,18 @@ export async function createOrchestra(
  * @returns
  */
 export async function addOrchestraMember(
-  id: string,
+  id: number,
   data: AddOrchestraMemberRequest,
   token: string
 ) {
   // Runtime guard since TypeScript types disappear at runtime
-  if (!data.memberId || !id) {
+  // !id = true in case id=0
+  if (!data.memberId || id === undefined || id === null) {
     throw new Error('Missing required fields: Orchestra id or user id');
   }
 
+  // JavaScript automatically converts `id` to a string
+  // when interpolating it into the template literal : ${API_URL}/.
   const res = await request<AddOrchestraMemberResponse>(
     'POST',
     `${API_URL}/orchestras/${id}/members`,

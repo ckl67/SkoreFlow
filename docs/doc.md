@@ -70,6 +70,7 @@ Whether you're new to SkoreFlow or an experienced developer, this documentation 
 - [cors explanation](./backend/cors.md)
 - [Installation](./backend/install.md)
 - Database Tables
+  - [Joins vs Preload](./backend/database/preload-joins.md)
   - [Preload vs. Association](./backend/database/preload-association.md)
   - [scores](./backend/database/scores.md)
   - [orchestras](./backend/database/orchestras.md)

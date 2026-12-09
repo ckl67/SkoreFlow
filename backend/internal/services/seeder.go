@@ -93,10 +93,10 @@ func (s *SeederService) User(
 // Composer
 func (s *SeederService) SeederComposer(name string, epoch string, externalURL string, picturePath string, demo bool) error {
 
-	var composer models.Composer
+	//var composer models.Composer
 
 	// 1. Check existing
-	exist, err := composer.ExistsByName(s.db, name)
+	exist, err := models.ExistsByName(s.db, name)
 	if err != nil {
 		return err
 	}

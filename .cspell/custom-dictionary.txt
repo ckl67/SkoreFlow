@@ -26,6 +26,7 @@ Sonate
 subfolders
 testauto
 typestrict
+urlencode
 venv
 virtualenvs
 vite

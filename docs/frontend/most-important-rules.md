@@ -1,6 +1,30 @@
 <!-- cspell:ignore  Boite  branchons  emboitée  Flexbox Haut Limites jamais écrasé    -->
 
-# React and Javascript most important rules
+# GO, React and Javascript most important rules
+
+##
+
+```go
+logger.Orchestra.Info("(Controller GetOrchestrasPage) form = %+v", form)
+```
+
+- %v : displays the values of the structure.
+- %+v : displays the values alongside the field names.
+- %#v : displays the full Go representation, including the type name and field names.
+
+Example
+
+```go
+type GetOrchestrasPageRequest struct {
+    Page  int    `form:"page"`
+    Limit int    `form:"limit"`
+    Name  string `form:"name"`
+}
+
+// With  %+v :
+form = {Page:2 Limit:20 Name:Orchestra}
+
+```
 
 ## React Hook rule
 

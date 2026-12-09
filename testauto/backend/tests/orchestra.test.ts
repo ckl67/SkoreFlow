@@ -41,6 +41,7 @@ describe('Orchestra Tests', () => {
   let TOKEN_ADMIN: string;
   let TOKEN_USER1: string;
   let TOKEN_CONDUCTOR1: string;
+  let TOKEN_CONDUCTOR2: string;
 
   // ------------
   // users Ref
@@ -74,6 +75,12 @@ describe('Orchestra Tests', () => {
       password: 'password123',
     });
     TOKEN_CONDUCTOR1 = res.data.data!.token;
+
+    res = await login({
+      email: 'conductor2@test.com',
+      password: 'password123',
+    });
+    TOKEN_CONDUCTOR2 = res.data.data!.token;
   });
 
   // ----------------------------------------------------------------------------
@@ -116,18 +123,56 @@ describe('Orchestra Tests', () => {
     }
 
     let addRes = await addOrchestraMember(
-      String(orchestraId),
+      orchestraId,
       { memberId: UID_User1 },
       TOKEN_CONDUCTOR1
     );
     expect(addRes.status).toBe(200);
 
     addRes = await addOrchestraMember(
-      String(orchestraId),
-      { memberId: UID_User1 },
+      orchestraId,
+      { memberId: UID_User2 },
       TOKEN_CONDUCTOR1
     );
     expect(addRes.status).toBe(200);
+  });
+
+  // ----------------------------------------------------------------------------
+  // SHOULD NOT ADD THEN MUSICIAN TO AN ORCHESTRA
+  // ----------------------------------------------------------------------------
+
+  it('should not add the same musician to an orchestra', async () => {
+    // Create Orchestra
+    const orchestra = makeOrchestraName('Groupe Chris');
+
+    const res = await createOrchestra(orchestra, TOKEN_CONDUCTOR2);
+    expect(res.status).toBe(201);
+    expect(res.data.data?.message).toBe('Orchestra created successfully');
+
+    const orchestraId = res.data.data?.id;
+    if (!orchestraId) {
+      throw new Error('Missing orchestra id in createOrchestra response');
+    }
+
+    let addRes = await addOrchestraMember(
+      orchestraId,
+      { memberId: UID_User1 },
+      TOKEN_CONDUCTOR2
+    );
+    expect(addRes.status).toBe(200);
+    expect(addRes.data.data?.message).toBe(
+      'Member added to orchestra successfully'
+    );
+
+    addRes = await addOrchestraMember(
+      orchestraId,
+      { memberId: UID_User1 },
+      TOKEN_CONDUCTOR2
+    );
+    expect(addRes.status).toBe(200);
+    expect(addRes.data.data?.message).toBe(
+      'Member already exists in orchestra'
+    );
   });
 
   // ----------------------------------------------------------------------------

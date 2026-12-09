@@ -7,6 +7,12 @@ package models
 // PERSISTENCE        | models/        | Handles database operations only (SQL via GORM).
 // ===============================================================================================
 
+// Repository / Model design rule:
+// - Use a package-level function when querying or operating across the table
+//   without relying on a specific entity instance (e.g., ExistsByName(db, name)).
+// - Use a pointer receiver method when acting on or using the state of a
+//   specific entity instance (e.g., (c *Composer) Delete(db) using c.ID).
+
 import (
 	"time"
 
@@ -58,20 +64,20 @@ func (c *Composer) Update(db *gorm.DB) error {
 	return db.Save(c).Error
 }
 
-// ExistsByName checks whether a Composer exists with the given SafeName.
-// Returns true if found, false otherwise.
-func (u *Composer) ExistsByName(db *gorm.DB, name string) (bool, error) {
-	var count int64
-	err := db.Model(&Composer{}).Where("(name LIKE ? OR safe_name LIKE ?)", name, name).Count(&count).Error
-	return count > 0, err
-}
-
 // Delete permanently removes the composer from the database.
 // Uses Unscoped() to bypass soft delete if enabled.
 // Returns the number of affected rows.
 func (c *Composer) Delete(db *gorm.DB) (int64, error) {
 	result := db.Unscoped().Delete(c)
 	return result.RowsAffected, result.Error
+}
+
+// ExistsByName checks whether a Composer exists with the given SafeName.
+// Returns true if found, false otherwise.
+func ExistsByName(db *gorm.DB, name string) (bool, error) {
+	var count int64
+	err := db.Model(&Composer{}).Where("(name LIKE ? OR safe_name LIKE ?)", name, name).Count(&count).Error
+	return count > 0, err
 }
 
 // List retrieves composers with pagination and optional search filtering.

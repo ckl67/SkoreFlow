@@ -8,12 +8,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// POST	/orchestras	Set up an orchestra
+// POST	/orchestras	Set up an orchestra 														*
 // GET	/orchestras	List my orchestras
 // GET	/orchestras/:id	Enquire about a band
 // PUT	/orchestras/:id	Edit an orchestra
 // DELETE	/orchestras/:id	Delete an orchestra
-// POST	/orchestras/:id/members	Add a musician
+// POST	/orchestras/:id/members	Add a musician											*
 // DELETE	/orchestras/:id/members/:userId	Remove a musician
 
 func RegisterOrchestraRoutes(rg *gin.RouterGroup, orchestraCtrl *controllers.OrchestraController) {
@@ -24,8 +24,9 @@ func RegisterOrchestraRoutes(rg *gin.RouterGroup, orchestraCtrl *controllers.Orc
 	orchestraGroup.Use(middlewares.AuthMiddleware())
 	{
 		// Return Json
-		orchestraGroup.POST("/orchestras", orchestraCtrl.CreateOrchestra)
-		orchestraGroup.POST("/orchestras/:id/members", orchestraCtrl.AddMember)
+		orchestraGroup.POST("/orchestras", orchestraCtrl.CreateOrchestra)       // --vitest
+		orchestraGroup.POST("/orchestras/:id/members", orchestraCtrl.AddMember) // --vitest
+		orchestraGroup.GET("/orchestras", orchestraCtrl.GetOrchestrasPage)
 
 		// -----------------------------------------------------
 	}
