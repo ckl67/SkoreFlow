@@ -64,10 +64,10 @@ type FrontendConfig struct {
 }
 
 // ------------------------------
-// DevelopmentConfig
+// DevModeConfig
 // Everything that describes how the application starts up in Development mode
 // ------------------------------
-type DevelopmentConfig struct {
+type DevModeConfig struct {
 	SeedData                bool `env:"SEED_DATA"`                 // Populate test data in the data base
 	ExposeRegistrationToken bool `env:"EXPOSE_REGISTRATION_TOKEN"` // Return the confirmation token in the API response
 }
@@ -115,11 +115,11 @@ type ServerConfig struct {
 
 	// -----------------------------------------------
 
-	DevelopmentRuntime DevelopmentConfig
-	Security           SecurityConfig
-	Paths              PathsConfig
-	Admin              AdminConfig
-	Authentication     AuthenticationConfig
+	DevMode        DevModeConfig
+	Security       SecurityConfig
+	Paths          PathsConfig
+	Admin          AdminConfig
+	Authentication AuthenticationConfig
 
 	Database      DatabaseConfig
 	Smtp          SmtpConfig
@@ -157,8 +157,8 @@ func (c ServerConfig) LogSafe() {
 		fmt.Printf("  - Autorized Address (BackendListenAddress) : %s\n", c.BackendListenAddress)
 
 		fmt.Printf("Development Runtime\n")
-		fmt.Printf("  - Populate test data in the data base (Seedata) : %t\n", c.DevelopmentRuntime.SeedData)
-		fmt.Printf("  - Registration token will be exposed in the HTTP response (ExposeRegistrationToken) : %t\n", c.DevelopmentRuntime.ExposeRegistrationToken)
+		fmt.Printf("  - Populate test data in the data base (Seedata) : %t\n", c.DevMode.SeedData)
+		fmt.Printf("  - Registration token will be exposed in the HTTP response (ExposeRegistrationToken) : %t\n", c.DevMode.ExposeRegistrationToken)
 
 		fmt.Printf("Security\n")
 		fmt.Printf("    Protection Level (none/basic/full) :%s\n", c.Security.ProtectionLevel)
@@ -309,7 +309,7 @@ func NewConfig() ServerConfig {
 		AppEnv:               "",
 		BackendListenAddress: "0.0.0.0:8080",
 
-		DevelopmentRuntime: DevelopmentConfig{
+		DevMode: DevModeConfig{
 			SeedData:                true,
 			ExposeRegistrationToken: true,
 		},

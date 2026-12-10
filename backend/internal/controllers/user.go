@@ -183,7 +183,7 @@ func (ctrl *UserController) UpdateMail(c *gin.Context) {
 	}
 
 	// Only for vitest
-	if config.Config().DevelopmentRuntime.ExposeRegistrationToken {
+	if config.Config().DevMode.ExposeRegistrationToken {
 		response.TokenEmail = tokenEmail
 	}
 

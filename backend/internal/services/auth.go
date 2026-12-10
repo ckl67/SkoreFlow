@@ -12,20 +12,18 @@ package services
 // ===============================================================================================
 
 import (
-	"fmt"
-	"time"
-
 	"backend/auth"
 	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
-	"backend/internal/domain"
 	"backend/internal/forms"
 	"backend/internal/models"
 	"backend/pkg/format"
 	"backend/pkg/mail"
 	"backend/pkg/security"
 	"backend/pkg/storagepath"
+	"fmt"
+	"time"
 
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
@@ -89,7 +87,7 @@ func (s *AuthService) Register(form forms.RegisterRequest) (*models.User, error)
 		Email:       email,
 		Password:    hashedPassword,
 		Avatar:      "users/default.png",
-		Role:        domain.RoleUser,
+		Role:        config.RoleUser,
 		IsVerified:  false,
 		Preferences: datatypes.JSON([]byte(`{}`)),
 	}
@@ -188,7 +186,7 @@ func (s *AuthService) SendRegistration(email string) (string, error) {
 	cfg := config.Config()
 
 	if !cfg.Smtp.Enabled {
-		if cfg.DevelopmentRuntime.ExposeRegistrationToken {
+		if cfg.DevMode.ExposeRegistrationToken {
 			logger.Login.Info("SMTP disabled, skipping email send for %s", email)
 			return user.PasswordReset, nil
 		}
@@ -238,7 +236,7 @@ func (s *AuthService) ForgotPassword(email string) (string, error) {
 
 	cfg := config.Config()
 	if !cfg.Smtp.Enabled {
-		if cfg.DevelopmentRuntime.ExposeRegistrationToken {
+		if cfg.DevMode.ExposeRegistrationToken {
 			logger.Login.Info("SMTP disabled, skipping email send for %s", email)
 			return user.PasswordReset, nil
 		}

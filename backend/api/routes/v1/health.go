@@ -31,14 +31,14 @@ func RegisterHealthRoutes(rg *gin.RouterGroup, serverVersion string) {
 			cfg := config.Config()
 
 			c.JSON(http.StatusOK, gin.H{
-				"name":               "skoreflow",
-				"version":            serverVersion,
-				"App Environment":    cfg.AppEnv,
-				"DevelopmentRuntime": cfg.DevelopmentRuntime,
-				"Security":           cfg.Security,
-				"Paths":              cfg.Paths,
-				"frontend":           cfg.Frontend,
-				"microservices":      cfg.MicroServices,
+				"name":            "skoreflow",
+				"version":         serverVersion,
+				"App Environment": cfg.AppEnv,
+				"DevMode":         cfg.DevMode,
+				"Security":        cfg.Security,
+				"Paths":           cfg.Paths,
+				"frontend":        cfg.Frontend,
+				"microservices":   cfg.MicroServices,
 			})
 		})
 	}

@@ -36,7 +36,7 @@ func RegisterHealthRoutes(rg *gin.RouterGroup, serverVersion string) {
 				"name":                  "skoreflow",
 				"version":               serverVersion,
 				"App Environment":       cfg.AppEnv,
-				"DevelopmentRuntime":    cfg.DevelopmentRuntime,
+				"DevMode":               cfg.DevMode,
 				"Security":              cfg.Security,
 				"Paths":                 cfg.Paths,
 				"frontend":              cfg.Frontend,

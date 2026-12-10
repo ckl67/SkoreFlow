@@ -1,4 +1,4 @@
-package domain
+package config
 
 const (
 	RoleUser      = 0

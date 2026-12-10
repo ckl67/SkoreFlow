@@ -17,6 +17,7 @@ package config
 //
 // -------------------------------------------------------------------------
 const (
-	UidAdmin uint32 = 1
-	UidDemo  uint32 = 2
+	IDAdmin         uint32 = 1
+	IDUserDemo      uint32 = 2
+	IDConductorDemo uint32 = 3
 )

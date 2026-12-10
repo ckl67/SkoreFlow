@@ -5,7 +5,6 @@ import (
 	"backend/infrastructure/config"
 	"backend/infrastructure/database"
 	"backend/infrastructure/logger"
-	"backend/internal/domain"
 
 	"gorm.io/datatypes"
 )
@@ -59,8 +58,9 @@ func Start(version string) {
 	//	   uid connected   			 no authentication needed
 	//   admin = user id : 1 			demo = user id : 2
 	// -------------------------------------------------------------------------
-	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, domain.RoleAdmin, "users/admin.png", false)
-	appServer.seederService.User("demo", "", "", domain.RoleUser, "users/default.png", false)
+	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, config.RoleAdmin, "users/admin.png", false)
+	appServer.seederService.User("user demo", "userdemo@test.com", "password123", config.RoleUser, "users/default.png", false)
+	appServer.seederService.User("conductor demo", "conductordemo@test.com", "password123", config.RoleUser, "users/conductor.png", true)
 
 	// ----------------------------- DEMO ----------------------------
 	// Demo composers
@@ -69,6 +69,7 @@ func Start(version string) {
 	demoComposers := []composers{
 		{"Wolfgang Amadeus Mozart Demo", "Classical period", "https://fr.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart", "Mozart.png"},
 		{"Ludwig van Beethoven Demo", "Classical,Romantisme", "https://fr.wikipedia.org/wiki/Ludwig_van_Beethoven", "Beethoven.png"},
+		{"Supertramp Demo", "Rock gradual, Pop, Art Rock, Blues-rock", "https://fr.wikipedia.org/wiki/Supertramp", "Supertramp.png"},
 	}
 	// cspell:enable
 	for _, c := range demoComposers {
@@ -119,9 +120,11 @@ func Start(version string) {
 
 	// cspell:disable
 	demoScores := []scores{
-		{"Wolfgang Amadeus Mozart Demo", "La Marche Turque Demo", "1965", "Piano", "Classical", "This is an Information Demo", datatypes.JSON(demoAnnotations), "Amadeus Mozart/La Marche Turque.pdf", []uint32{config.UidDemo}},
-		{"Wolfgang Amadeus Mozart Demo", "Valse Favorite Demo", "1870", "Piano", "Classical", "This is an Information Demo", datatypes.JSON(demoAnnotations), "Amadeus Mozart/Valse favorite.pdf", []uint32{config.UidDemo}},
-		{"Ludwig van Beethoven Demo", "Adagio Pathétique Demo", "1798", "Piano", "Classical", "Adagio cantabile from Piano Sonata No. 8 in C minor, Op. 13, Pathétique.", datatypes.JSON(demoAnnotations), "Ludwig Van Beethoven/Adagio Pathétique.pdf", []uint32{config.UidDemo}},
+		{"Wolfgang Amadeus Mozart Demo", "La Marche Turque Demo", "1965", "Piano", "Classical", "This is an Information Demo", datatypes.JSON(demoAnnotations), "Amadeus Mozart/La Marche Turque.pdf", []uint32{config.IDUserDemo}},
+		{"Wolfgang Amadeus Mozart Demo", "Valse Favorite Demo", "1870", "Piano", "Classical", "This is an Information Demo", datatypes.JSON(demoAnnotations), "Amadeus Mozart/Valse favorite.pdf", []uint32{config.IDUserDemo}},
+		{"Ludwig van Beethoven Demo", "Adagio Pathétique Demo", "1798", "Piano", "Classical", "Adagio cantabile from Piano Sonata No. 8 in C minor, Op. 13, Pathétique.", datatypes.JSON(demoAnnotations), "Ludwig Van Beethoven/Adagio Pathétique.pdf", []uint32{config.IDUserDemo}},
+
+		{"Supertramp Demo", "Logical Song", "1979", "Rock", "Progressive Rock", "The Logical Song from the album Breakfast in America.", datatypes.JSON(demoAnnotations), "Supertramp/Logical Song.pdf", []uint32{config.IDConductorDemo}},
 	}
 	// cspell:enable
 
@@ -143,35 +146,26 @@ func Start(version string) {
 
 	// ----------------------------- TEST  ----------------------------
 
-	const (
-		uidAdmin      uint32 = 1
-		uidDemo       uint32 = 2
-		uidUser1      uint32 = 3
-		uidUser2      uint32 = 4
-		uidUser3      uint32 = 5
-		uidUser6      uint32 = 6
-		uidModerator1 uint32 = 7
-		uidModerator2 uint32 = 8
-	)
-
-	if config.Config().DevelopmentRuntime.SeedData {
+	if config.Config().DevMode.SeedData {
 		// Users
-		appServer.seederService.User("user1", "user1@test.com", "password123", domain.RoleUser, "users/male.png", false)
-		appServer.seederService.User("user2", "user2@test.com", "password123", domain.RoleUser, "users/female.png", false)
-		appServer.seederService.User("user3", "user3@test.com", "password123", domain.RoleUser, "users/default.png", false)
-		appServer.seederService.User("user6", "user6@test.com", "password123", domain.RoleUser, "users/default.png", false)
-		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", domain.RoleModerator, "users/moderator.png", false)
-		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", domain.RoleModerator, "users/moderator.png", false)
-		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", domain.RoleUser, "users/male.png", true)
-		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", domain.RoleUser, "users/male.png", true)
+		appServer.seederService.User("user1", "user1@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("user2", "user2@test.com", "password123", config.RoleUser, "users/female.png", false)
+		appServer.seederService.User("user3", "user3@test.com", "password123", config.RoleUser, "users/default.png", false)
+		appServer.seederService.User("user4", "user4@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("user5", "user5@test.com", "password123", config.RoleUser, "users/female.png", false)
+		appServer.seederService.User("user6", "user6@test.com", "password123", config.RoleUser, "users/default.png", false)
+		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", config.RoleModerator, "users/moderator.png", false)
+		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", config.RoleModerator, "users/moderator.png", false)
+		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", config.RoleUser, "users/male.png", true)
+		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", config.RoleUser, "users/male.png", true)
 		// conductor1 : flute , violin , piano
-		appServer.seederService.User("flute", "flute@test.com", "password123", domain.RoleUser, "users/male.png", false)
-		appServer.seederService.User("violin", "violin@test.com", "password123", domain.RoleUser, "users/male.png", false)
-		appServer.seederService.User("piano", "piano@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("flute", "flute@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("violin", "violin@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("piano", "piano@test.com", "password123", config.RoleUser, "users/female.png", false)
 		// conductor2 : guitar , bass , drum , piano , violin
-		appServer.seederService.User("guitar", "guitar@test.com", "password123", domain.RoleUser, "users/male.png", false)
-		appServer.seederService.User("bass", "bass@test.com", "password123", domain.RoleUser, "users/male.png", false)
-		appServer.seederService.User("drum", "drum@test.com", "password123", domain.RoleUser, "users/male.png", false)
+		appServer.seederService.User("guitar", "guitar@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("bass", "bass@test.com", "password123", config.RoleUser, "users/male.png", false)
+		appServer.seederService.User("drum", "drum@test.com", "password123", config.RoleUser, "users/female.png", false)
 
 		// Composers
 		// Files stored in ../testauto/backend/resources/composers/
@@ -193,8 +187,8 @@ func Start(version string) {
 			{"Iron Maiden", "hard rock", "https://fr.wikipedia.org/wiki/Iron_Maiden", "Iron Maiden.png"},
 			{"Kamelot", "hard rock", "https://fr.wikipedia.org/wiki/Kamelot", "Kamelot.png"},
 			{"AC/DC", "hard rock", "https://fr.wikipedia.org/wiki/AC/DC", "ACDC.png"},
-			// cspell:enable
 		}
+		// cspell:enable
 
 		// Loop that runs the seeder for each element
 		for _, c := range testComposers {
@@ -259,7 +253,7 @@ func Start(version string) {
 				"Rondo alla turca, third movement of Piano Sonata No. 11 in A major, K. 331.",
 				datatypes.JSON(testAnnotations),
 				"Amadeus Mozart/La Marche Turque.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser6},
+				[]uint32{config.IDUser1, config.IDUser2, config.IDUser6},
 			},
 			{
 				"Wolfgang Amadeus Mozart",
@@ -270,7 +264,7 @@ func Start(version string) {
 				"A piano piece attributed to Wolfgang Amadeus Mozart.",
 				datatypes.JSON(testAnnotations),
 				"Amadeus Mozart/Valse favorite.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser3},
+				[]uint32{config.IDUser1, config.IDUser2, config.IDUser3},
 			},
 
 			// -------------------------------------------------------------------------
@@ -285,7 +279,7 @@ func Start(version string) {
 				"Nocturne in E-flat major, Op. 9 No. 2.",
 				datatypes.JSON(testAnnotations),
 				"Frédéric Chopin/Nocturne Opus 9 N°2.pdf",
-				[]uint32{uidUser1, uidUser3, uidUser6},
+				[]uint32{config.IDUser1, config.IDUser3, config.IDUser6},
 			},
 
 			// -------------------------------------------------------------------------
@@ -300,7 +294,7 @@ func Start(version string) {
 				"Adagio cantabile from Piano Sonata No. 8 in C minor, Op. 13, Pathétique.",
 				datatypes.JSON(testAnnotations),
 				"Ludwig Van Beethoven/Adagio Pathétique.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser3},
+				[]uint32{config.IDUser1, config.IDUser2, config.IDUser3},
 			},
 			{
 				"Ludwig van Beethoven",
@@ -311,7 +305,7 @@ func Start(version string) {
 				"Bagatelle in A minor, WoO 59, commonly known as Für Elise.",
 				datatypes.JSON(testAnnotations),
 				"Ludwig Van Beethoven/La Lettre à Elise.pdf",
-				[]uint32{uidUser2, uidUser3},
+				[]uint32{config.IDUser2, config.IDUser3},
 			},
 			{
 				"Ludwig van Beethoven",
@@ -322,7 +316,7 @@ func Start(version string) {
 				"Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2, commonly known as the Moonlight Sonata.",
 				datatypes.JSON(testAnnotations),
 				"Ludwig Van Beethoven/Sonate No. 14 - Clair de lune.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser3},
+				[]uint32{config.IDUser1, config.IDUser2, config.IDUser3},
 			},
 
 			// -------------------------------------------------------------------------
@@ -337,7 +331,7 @@ func Start(version string) {
 				"Cello Facke",
 				datatypes.JSON(testAnnotations),
 				"Ludwig Van Beethoven/Adagio Pathétique.pdf",
-				[]uint32{uidUser1},
+				[]uint32{config.IDUser1},
 			},
 
 			{
@@ -349,7 +343,7 @@ func Start(version string) {
 				"Piano Fack",
 				datatypes.JSON(testAnnotations),
 				"Ludwig Van Beethoven/Sonate No. 14 - Clair de lune.pdf",
-				[]uint32{uidUser1},
+				[]uint32{config.IDUser1},
 			},
 
 			// -------------------------------------------------------------------------
@@ -364,7 +358,7 @@ func Start(version string) {
 				"Ballade pour Adeline, a piano composition written by Paul de Senneville.",
 				datatypes.JSON(testAnnotations),
 				"Paul de Senneville/Balade Pour Adeline.pdf",
-				[]uint32{uidUser1, uidModerator1, uidModerator2},
+				[]uint32{config.IDUser1, config.IDModerator1, config.IDModerator2},
 			},
 
 			// -------------------------------------------------------------------------
@@ -379,7 +373,7 @@ func Start(version string) {
 				"The Logical Song from the album Breakfast in America.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/Logical Song.pdf",
-				[]uint32{uidUser1, uidUser2},
+				[]uint32{config.IDUser1, config.IDUser2},
 			},
 			{
 				"Supertramp",
@@ -390,7 +384,7 @@ func Start(version string) {
 				"Alternative arrangement of The Logical Song from the album Breakfast in America.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/Logical Song New.pdf",
-				[]uint32{uidUser2},
+				[]uint32{config.IDUser2},
 			},
 			{
 				"Supertramp",
@@ -401,7 +395,7 @@ func Start(version string) {
 				"School from the album Crime of the Century.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/School.pdf",
-				[]uint32{uidUser1, uidUser3},
+				[]uint32{config.IDUser1, config.IDUser3},
 			},
 
 			// -------------------------------------------------------------------------
@@ -417,7 +411,7 @@ func Start(version string) {
 				"Test score intended to be deleted by automated tests.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/Logical Song to-delete.pdf",
-				[]uint32{uidUser1, uidUser6},
+				[]uint32{config.IDUser1, config.IDUser6},
 			},
 			{
 				"Supertramp",
@@ -428,7 +422,7 @@ func Start(version string) {
 				"School from the album Crime of the Century.",
 				datatypes.JSON(testAnnotations),
 				"Supertramp/School to-delete.pdf",
-				[]uint32{uidUser1, uidUser2, uidUser3, uidUser6},
+				[]uint32{config.IDUser1, config.IDUser2, config.IDUser3, config.IDUser6},
 			},
 		}
 		// cspell:enable

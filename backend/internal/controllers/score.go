@@ -250,7 +250,7 @@ func (ctrl *ScoreController) GetScore(c *gin.Context) {
 // GetScore retrieves detailed information for a single score
 func (ctrl *ScoreController) GetDemoScore(c *gin.Context) {
 	//uid := c.GetUint32("user_id")
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 	idParam := c.Param("id")
 	sid, err := strconv.ParseUint(idParam, 10, 32)
 	if err != nil {
@@ -335,9 +335,12 @@ func (ctrl *ScoreController) GetScoresPage(c *gin.Context) {
 		responses.FAIL(c, http.StatusBadRequest, err)
 		return
 	}
-	logger.Score.Info("(Controller GetScoresPage) : User: %d | Search: %v | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s ",
+	logger.Score.Info("(Controller GetScoresPage) : User: %d | Search:(name) %v | composer: %v | tag: %v | category %v | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s ",
 		uid,
 		form.Name,
+		form.Composer,
+		form.Tag,
+		form.Category,
 		form.Page,
 		form.Limit,
 		form.SortBy,
@@ -401,7 +404,7 @@ func (ctrl *ScoreController) GetScoresPage(c *gin.Context) {
 // Returns both data and pagination metadata.
 func (ctrl *ScoreController) GetDemoScoresPage(c *gin.Context) {
 	isDemo := true
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 
 	var form forms.GetScoresPageRequest
 	if err := c.ShouldBind(&form); err != nil {
@@ -536,7 +539,7 @@ func (ctrl *ScoreController) GetDemoScoreFile(c *gin.Context) {
 	c.Header("Cache-Control", "private, max-age=86400")
 
 	isDemo := true
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 
 	cidString := c.Param("id")
 	cid, err := strconv.ParseUint(cidString, 10, 32)
@@ -569,7 +572,7 @@ func (ctrl *ScoreController) GetDemoScoreThumbnail(c *gin.Context) {
 	c.Header("Cache-Control", "private, max-age=86400")
 
 	isDemo := true
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 
 	cidString := c.Param("id")
 	cid, err := strconv.ParseUint(cidString, 10, 32)
@@ -591,7 +594,7 @@ func (ctrl *ScoreController) GetDemoScoreThumbnail(c *gin.Context) {
 // UpdateDemoAnnotations
 func (ctrl *ScoreController) UpdateDemoAnnotations(c *gin.Context) {
 	//uid := c.GetUint32("user_id")
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 	// Update for ScoreId id
 	idParam := c.Param("id")
 	scoreID, err := strconv.ParseUint(idParam, 10, 32)

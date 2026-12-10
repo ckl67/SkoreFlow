@@ -23,7 +23,6 @@ import (
 	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
-	"backend/internal/domain"
 	"backend/internal/dto"
 	"backend/internal/forms"
 	"backend/internal/models"
@@ -105,7 +104,7 @@ func (s *UserService) AdminCreateUser(input forms.AdminCreateUserRequest) (*mode
 		Username:            username,
 		Email:               email,
 		Password:            hashedPassword,
-		Role:                domain.RoleUser,
+		Role:                config.RoleUser,
 		Avatar:              "users/default.png",
 		PasswordReset:       "",
 		PasswordResetExpire: time.Time{},
@@ -189,7 +188,7 @@ func (s *UserService) SendUpdateEmailToken(user *models.User) (string, error) {
 
 	// Non blocking in case smtp not configured in test Mode only
 	if !cfg.Smtp.Enabled {
-		if cfg.DevelopmentRuntime.ExposeRegistrationToken {
+		if cfg.DevMode.ExposeRegistrationToken {
 			logger.User.Info("SMTP disabled, skipping email send for %s", user.PendingEmail)
 			return user.EmailChangeToken, nil
 		}

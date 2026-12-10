@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 
 import { login } from '../helpers/auth.js';
 import { createOrchestra, addOrchestraMember } from '../helpers/orchestra.js';
+import { TEST_USER_ID } from './const.js';
 
 // ----------------------------------------------------------------------------
 // TYPE
@@ -42,19 +43,6 @@ describe('Orchestra Tests', () => {
   let TOKEN_USER1: string;
   let TOKEN_CONDUCTOR1: string;
   let TOKEN_CONDUCTOR2: string;
-
-  // ------------
-  // users Ref
-  // ------------
-  // uidAdmin      uint32 = 1
-  // uidDemo       uint32 = 2
-  let UID_User1: number = 3;
-  let UID_User2: number = 4;
-  let UID_User3: number = 5;
-  //let UID_User4: number = Not exist;
-  //let UID_User4: number = Not exist;
-  let UID_User6: number = 6;
-  let UID_User7: number = 7;
 
   beforeAll(async () => {
     let res;
@@ -124,14 +112,14 @@ describe('Orchestra Tests', () => {
 
     let addRes = await addOrchestraMember(
       orchestraId,
-      { memberId: UID_User1 },
+      { memberId: TEST_USER_ID.user1 },
       TOKEN_CONDUCTOR1
     );
     expect(addRes.status).toBe(200);
 
     addRes = await addOrchestraMember(
       orchestraId,
-      { memberId: UID_User2 },
+      { memberId: TEST_USER_ID.user2 },
       TOKEN_CONDUCTOR1
     );
     expect(addRes.status).toBe(200);
@@ -156,7 +144,7 @@ describe('Orchestra Tests', () => {
 
     let addRes = await addOrchestraMember(
       orchestraId,
-      { memberId: UID_User1 },
+      { memberId: TEST_USER_ID.user1 },
       TOKEN_CONDUCTOR2
     );
     expect(addRes.status).toBe(200);
@@ -166,7 +154,7 @@ describe('Orchestra Tests', () => {
 
     addRes = await addOrchestraMember(
       orchestraId,
-      { memberId: UID_User1 },
+      { memberId: TEST_USER_ID.user1 },
       TOKEN_CONDUCTOR2
     );
     expect(addRes.status).toBe(200);

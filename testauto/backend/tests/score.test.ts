@@ -1,6 +1,7 @@
 // cspell:ignore Turque Supertramp pdff Pathétique
 import path from 'path';
 import fs from 'node:fs/promises';
+import { TEST_USER_ID } from './const.js';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -609,12 +610,11 @@ describe('🎼 Score API - From the User Point of view', () => {
   // ----------------------------------------------------------------------------
   it('should only return scores belonging to the authenticated user', async () => {
     const res = await GetScoresPage({}, TOKEN_USER2);
-    const USER2_ID = 4;
     expect(res.status).toBe(200);
     expect(res.data.success).toBe(true);
 
     for (const score of res.data.data!.scores) {
-      expect(score.userId).toBe(USER2_ID);
+      expect(score.userId).toBe(TEST_USER_ID.user2);
     }
   });
 
@@ -1043,11 +1043,16 @@ describe('🎼 Score API - From the User Point of view', () => {
     const score = scores.data.data!.scores[0];
 
     // 2. Delete the score file intentionally for TOKEN_USER6 --> id =5
+    const Id = score.userId;
     const filePathUser6 = path.resolve(
       __dirname,
-      '../../../backend/storage/scores/uploaded/user-6/supertramp/logical-song-to-delete.pdf'
+      `../../../backend/storage/scores/uploaded/user-${Id}/supertramp/logical-song-to-delete.pdf`
     );
 
+    console.log(
+      'path',
+      `../../../backend/storage/scores/uploaded/user-${Id}/supertramp/logical-song-to-delete.pdf`
+    );
     // The file must exist before we remove it.
     await expect(fs.access(filePathUser6)).resolves.toBeUndefined();
     // unlink will delete the file
@@ -1055,7 +1060,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     // Verify that the file is really deleted - missing.
     await expect(fs.access(filePathUser6)).rejects.toThrow();
 
-    // In cas to debug !
+    // In case to debug !
     debugger;
 
     // 3. Delete the score
@@ -1105,11 +1110,6 @@ describe('🎼 Score API - From the User Point of view', () => {
   // DELETE 2 SCORES AND CLEAN EMPTY DIRECTORY
   // ----------------------------------------------------------------------------
   it('should delete 2 scores', async () => {
-    const scoreDirectory = path.resolve(
-      __dirname,
-      '../../../backend/storage/scores/uploaded/user-6/supertramp'
-    );
-
     // 1. Find the scores to delete
     const scores1 = await GetScoresPage(
       { name: 'Logical Song To delete' },
@@ -1129,8 +1129,17 @@ describe('🎼 Score API - From the User Point of view', () => {
     expect(scores2.data.success).toBe(true);
     expect(scores2.data.data!.scores.length).toBe(1);
 
+    // In case to debug !
+    debugger;
+
     const score1 = scores1.data.data!.scores[0];
     const score2 = scores2.data.data!.scores[0];
+
+    const Id = score1.userId;
+    const scoreDirectory = path.resolve(
+      __dirname,
+      `../../../backend/storage/scores/uploaded/user-${Id}/supertramp/logical-song-to-delete.pdf`
+    );
 
     // 2. Delete first score
     const score1Deleted = await DeleteScore(
@@ -1143,7 +1152,8 @@ describe('🎼 Score API - From the User Point of view', () => {
     expect(score1Deleted.data.data?.message).toBe('Score deleted successfully');
 
     // The directory must still exist because the second score is still present.
-    await expect(fs.access(scoreDirectory)).resolves.toBeUndefined();
+    const stats = await fs.stat(scoreDirectory);
+    expect(stats.isDirectory()).toBe(true);
 
     // 3. Delete second score
     const score2Deleted = await DeleteScore(

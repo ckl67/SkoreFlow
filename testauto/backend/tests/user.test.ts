@@ -228,8 +228,9 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(uploadRes.data.success).toBe(true);
     expect(uploadRes.data.data!.user.avatar).not.toBe('');
 
+    const Id = res.data.data!.user.id;
     console.log('avatar:', uploadRes.data.data!.user.avatar);
-    expect(uploadRes.data.data!.user.avatar).toContain('users/user-3.png');
+    expect(uploadRes.data.data!.user.avatar).toContain(`users/user-${Id}.png`);
   });
 
   // ----------------------------------------------------------------------------
@@ -330,8 +331,10 @@ describe('👤 User  API - From the User Point of view', () => {
     expect(uploadRes.status).toBe(200);
 
     const profileRes1 = await getProfile(TOKEN_USER2);
+
+    const Id = profileRes1.data.data!.user.id;
     expect(profileRes1.status).toBe(200);
-    expect(profileRes1.data.data!.user.avatar).toBe('users/user-4.png');
+    expect(profileRes1.data.data!.user.avatar).toBe(`users/user-${Id}.png`);
 
     // Delete Avatar
     const delRes = await DeleteAvatar(TOKEN_USER2);

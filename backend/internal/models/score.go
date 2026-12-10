@@ -8,6 +8,7 @@ package models
 // ===============================================================================================
 
 import (
+	"backend/infrastructure/logger"
 	"time"
 
 	"gorm.io/datatypes" //
@@ -188,7 +189,15 @@ func (s *Score) List(
 	sort := pagination.Sort
 	searchMode := pagination.SearchMode
 
-	//logger.Score.Info("List (In): sort=%s, searchMode=%s", pagination.Sort, pagination.SearchMode)
+	logger.DB.Debug("List (In): sort=%s, searchMode=%s", pagination.Sort, pagination.SearchMode)
+	logger.DB.Debug("List (In): userID=%d", userID)
+	logger.DB.Debug("List (In): isDemo=%t", isDemo)
+	if composerSafeName != nil {
+		logger.Score.Debug("List : composerSafeName= %s", *composerSafeName)
+	}
+	if search != nil {
+		logger.Score.Debug("List : search (score name)= %s", *search)
+	}
 
 	// As soon as a query involves several tables,
 	// always specify the columns belonging to `scores`.

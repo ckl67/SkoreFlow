@@ -197,7 +197,7 @@ func ListOrchestras(
 		query = query.
 			Joins("JOIN orchestra_members ON orchestra_members.orchestra_id = orchestras.id").
 			Joins("JOIN users ON users.id = orchestra_members.user_id").
-			Where("users.name LIKE ?", memberTerm).
+			Where("users.username LIKE ?", memberTerm).
 			Distinct("orchestras.*")
 	}
 

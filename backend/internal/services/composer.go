@@ -13,9 +13,9 @@ package services
 
 import (
 	"backend/assets"
+	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
-	"backend/internal/domain"
 	"backend/internal/forms"
 	"backend/internal/models"
 	"backend/pkg/filedir"
@@ -53,8 +53,8 @@ func (s *ComposerService) CreateComposer(uid uint32, userRole int, req forms.Cre
 
 	// Everyone can create a composer, but only admin and moderator can validate verification
 	// 1. Authorization check
-	isAdmin := userRole == domain.RoleAdmin
-	isModerator := userRole == domain.RoleModerator
+	isAdmin := userRole == config.RoleAdmin
+	isModerator := userRole == config.RoleModerator
 
 	// 2. Mandatory fields validation
 	if req.Name == "" {
@@ -80,7 +80,7 @@ func (s *ComposerService) CreateComposer(uid uint32, userRole int, req forms.Cre
 		if !isAdmin && !isModerator {
 			logger.Composer.Warn(
 				"(CreateComposer Service): Unauthorized composer validation : user=%d role=%d required=[%d,%d] name=%s",
-				uid, userRole, domain.RoleAdmin, domain.RoleModerator, req.Name,
+				uid, userRole, config.RoleAdmin, config.RoleModerator, req.Name,
 			)
 			return nil, apperrors.ErrAccessForbidden
 		}
@@ -179,8 +179,8 @@ func (s *ComposerService) UpdateComposer(uid uint32, userRole int, ComposerID ui
 		return nil, err
 	}
 
-	//isAdmin := userRole == domain.RoleAdmin
-	//isModerator := userRole == domain.RoleModerator
+	//isAdmin := userRole == config.RoleAdmin
+	//isModerator := userRole == config.RoleModerator
 
 	//if !isAdmin && !isModerator {
 	//	logger.Composer.Warn("Unauthorized update attempt: user=%d role=%d", uid, userRole)
@@ -220,8 +220,8 @@ func (s *ComposerService) UpdateComposer(uid uint32, userRole int, ComposerID ui
 func (s *ComposerService) MergeComposers(uid uint32, userRole int, sourceID uint, targetID uint) error {
 
 	// Authorizations
-	isAdmin := userRole == domain.RoleAdmin
-	isModerator := userRole == domain.RoleModerator
+	isAdmin := userRole == config.RoleAdmin
+	isModerator := userRole == config.RoleModerator
 
 	if !isAdmin && !isModerator {
 		logger.Composer.Warn("Unauthorized Merge attempt: user=%d role=%d", uid, userRole)
@@ -421,8 +421,8 @@ func (s *ComposerService) DeleteComposer(uid uint32, composerID uint, userRole i
 		return err
 	}
 
-	isAdmin := userRole == domain.RoleAdmin
-	isModerator := userRole == domain.RoleModerator
+	isAdmin := userRole == config.RoleAdmin
+	isModerator := userRole == config.RoleModerator
 
 	if !isAdmin && !isModerator {
 		logger.Composer.Warn("Unauthorized deletion attempt: user=%d role=%d", uid, userRole)

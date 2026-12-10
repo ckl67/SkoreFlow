@@ -82,7 +82,7 @@ func (p *Pagination) GetSort() string {
 		"updated_at": "updated_at",
 	}
 
-	logger.Main.Debug("Sort Mode proposed : %q", p.Sort)
+	logger.Main.Info("Sort Mode proposed : %q", p.Sort)
 	// Sort Mode proposed : "id asc"
 	parts := strings.Fields(strings.ToLower(strings.TrimSpace(p.Sort)))
 	if len(parts) == 2 {

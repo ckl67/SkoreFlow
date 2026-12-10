@@ -36,12 +36,13 @@ debug:
 
 air:
 	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
-	air
+	BUILD_TAGS="" air
 
+# '-tags dev' will include all go packages files starting with //go:build dev
 air-dev:
 	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
 	EXPOSE_REGISTRATION_TOKEN=true \
-	air
+	BUILD_TAGS="-tags dev" air
 
 run:
 	@echo "==> Running main.go (Version: $(VERSION))..."
@@ -59,13 +60,12 @@ run-autotest:
 	EXPOSE_REGISTRATION_TOKEN=true \
 	SMTP_ENABLED=false \
 	PROTECTION_LEVEL=none \
-	$(GO) run $(LDFLAGS) $(MAIN_FILE)
+	$(GO) run -tags dev $(LDFLAGS) $(MAIN_FILE)
 	@echo "==> Running TEST environment (Version: $(VERSION))...."
 
 cleandb-storage:
 	@echo "Clean DB and Storage files"
 	cd ../testauto/backend/ && bash auto-test.sh --clean
-
 
 ## tidy: Organize and clean the go.mod file
 tidy:

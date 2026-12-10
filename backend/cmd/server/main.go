@@ -34,10 +34,10 @@ func main() {
 	logger.SetModuleLevel("microservices", "info")
 	logger.SetModuleLevel("login", "info")
 	logger.SetModuleLevel("user", "info")
-	logger.SetModuleLevel("score", "info")
+	logger.SetModuleLevel("score", "debug")
 	logger.SetModuleLevel("composer", "info")
 	logger.SetModuleLevel("orchestra", "debug")
-	logger.SetModuleLevel("db", "info")
+	logger.SetModuleLevel("db", "debug")
 	logger.SetModuleLevel("http", "info")
 	logger.SetModuleLevel("api", "info")
 

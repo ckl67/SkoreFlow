@@ -199,7 +199,7 @@ func (ctrl *ComposerController) MergeComposers(c *gin.Context) {
 // GetDemoComposersPage fetches a paginated list of composers with optional search filters
 func (ctrl *ComposerController) GetDemoComposersPage(c *gin.Context) {
 	isDemo := true
-	uid := config.UidDemo
+	uid := config.IDUserDemo
 
 	var form forms.GetComposersPageRequest
 
