@@ -1138,7 +1138,7 @@ describe('🎼 Score API - From the User Point of view', () => {
     const Id = score1.userId;
     const scoreDirectory = path.resolve(
       __dirname,
-      `../../../backend/storage/scores/uploaded/user-${Id}/supertramp/logical-song-to-delete.pdf`
+      `../../../backend/storage/scores/uploaded/user-${Id}/supertramp`
     );
 
     // 2. Delete first score
@@ -1201,11 +1201,11 @@ describe('🎼 Score API - From the User Point of view', () => {
 
     const resourceFilePath2 = path.resolve(
       __dirname,
-      '../resources/scores/Supertramp/School To delete.pdf'
+      '../resources/scores/Supertramp/School to-delete.pdf'
     );
     const composerId2 = await getComposerId('Supertramp', TOKEN_USER6);
     const scoreNew2 = makeScore(composerId2, 'School To delete', false);
-    const res2 = await createScore(scoreNew2, resourceFilePath1, TOKEN_USER6);
+    const res2 = await createScore(scoreNew2, resourceFilePath2, TOKEN_USER6);
     expect(res2.status).toBe(201);
     expect(res2.data.data!.message).toBe('Score created successfully');
 
