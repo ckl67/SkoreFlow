@@ -85,6 +85,7 @@ async function GetComposersPage(
     sort = 'id asc',
     searchMode = 'contains',
     name,
+    used,
     isVerified,
   }: GetComposersPageRequest = {},
   token: string
@@ -96,6 +97,7 @@ async function GetComposersPage(
   if (sort) params.append('sort', sort);
   if (searchMode) params.append('searchMode', searchMode);
   if (name) params.append('name', name);
+  if (used !== undefined) params.append('used', String(isVerified));
   if (isVerified !== undefined) params.append('isVerified', String(isVerified));
 
   const url =

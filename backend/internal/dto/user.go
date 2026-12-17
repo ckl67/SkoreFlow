@@ -79,6 +79,15 @@ type AdminGetUsersPageResponse struct {
 	Users      []UserPublicResponse `json:"users"`
 }
 
+type GetUsersPageResponse struct {
+	Message    string               `json:"message"`
+	Page       int                  `json:"page"`
+	Limit      int                  `json:"limit"`
+	TotalRows  int64                `json:"total_rows"`
+	TotalPages int                  `json:"total_pages"`
+	Users      []UserPublicResponse `json:"users"`
+}
+
 type AdminGetUserResponse struct {
 	Message string             `json:"message"`
 	User    UserPublicResponse `json:"user"`

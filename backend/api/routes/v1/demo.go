@@ -7,11 +7,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func RegisterDemoRoutes(rg *gin.RouterGroup, composerCtrl *controllers.ComposerController, scoreCtrl *controllers.ScoreController) {
+func RegisterDemoRoutes(rg *gin.RouterGroup, userCtrl *controllers.UserController, composerCtrl *controllers.ComposerController, orchestraCtrl *controllers.OrchestraController, scoreCtrl *controllers.ScoreController) {
 
 	// demo routes
 	demoGroup := rg.Group("/demo")
 	{
+		// Composers
 		demoGroup.GET("/composers", composerCtrl.GetDemoComposersPage) // vitest
 		demoGroup.GET("/composers/:id", composerCtrl.GetDemoComposer)  // vitest
 
@@ -19,6 +20,10 @@ func RegisterDemoRoutes(rg *gin.RouterGroup, composerCtrl *controllers.ComposerC
 		demoGroup.HEAD("/composers/:id/picture", composerCtrl.GetDemoComposerPicture)
 		demoGroup.GET("/composers/:id/thumbnail", composerCtrl.GetDemoComposerThumbnail)
 		demoGroup.HEAD("/composers/:id/thumbnail", composerCtrl.GetDemoComposerThumbnail)
+
+		// Orchestra
+		demoGroup.GET("/orchestras", orchestraCtrl.GetDemoOrchestrasPage)
+		demoGroup.GET("/me/orchestras", userCtrl.GetDemoUserOrchestrasPage)
 
 		// Scores
 		demoGroup.GET("/scores", scoreCtrl.GetDemoScoresPage) // vitest

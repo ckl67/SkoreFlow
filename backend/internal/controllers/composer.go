@@ -203,10 +203,24 @@ func (ctrl *ComposerController) GetDemoComposersPage(c *gin.Context) {
 
 	var form forms.GetComposersPageRequest
 
-	if err := c.ShouldBind(&form); err != nil {
+	if err := c.ShouldBindQuery(&form); err != nil {
 		responses.FAIL(c, http.StatusBadRequest, err)
 		return
 	}
+
+	logger.Composer.Debug("(Controller GetDemoComposersPage) user_id =%d:", uid)
+	if form.Name != nil {
+		logger.Composer.Debug("   Name: %s", *form.Name)
+	}
+	if form.IsVerified != nil {
+		logger.Composer.Debug("   IsVerified: %t", *form.IsVerified)
+	}
+	if form.Used != nil {
+		logger.Composer.Debug("   Used: %t", *form.Used)
+	}
+
+	logger.Composer.Debug("   (IsDemo =%t ) | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s",
+		isDemo, form.Page, form.Limit, form.SortBy, form.SearchMode)
 
 	pagination, err := ctrl.service.GetComposersPage(uid, isDemo, form)
 	if err != nil {

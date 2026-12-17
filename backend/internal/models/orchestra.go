@@ -2,6 +2,7 @@ package models
 
 import (
 	"backend/infrastructure/logger"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -59,6 +60,9 @@ type Orchestra struct {
 	// Orchestra --> Gorm will create table orchestras
 	// OrchestraMember --> Gorm will create table orchestra_members
 
+	// As the slice is called ‘Members’ and is of type []User,
+	// GORM uses *User to manipulate the association
+	// (Append, Delete, Replace).
 	Members []User `gorm:"many2many:orchestra_members;" json:"-"`
 
 	IsDemo bool `gorm:"default:false" json:"is_demo"`
@@ -163,14 +167,20 @@ func (u *Orchestra) ListConductedOrchestras(db *gorm.DB) ([]Orchestra, error) {
 	return orchestras, err
 }
 
-// ListOrchestras retrieves orchestras with pagination and optional filters:
-// - search: matches orchestra name or safe_name
-// - memberName: matches a member's name in the users table via orchestra_members
+//	conductor 1 : Symphony Prague - Symphony Budapest
+//  Users: 			: 	Flute/Brass 			Piano/Violin/Flute
+
+// ListOrchestras
+// Will list the Orchestras only for a conductor
+// with pagination and optional filters:
+//   - search: matches orchestra name or safe_name of conductor
+//   - memberID: matches a member's ID in the users table via orchestra_members
 func ListOrchestras(
 	db *gorm.DB,
+	conductorID *uint32,
 	pagination *Pagination,
 	search *string,
-	memberName *string,
+	memberID *uint32,
 	isDemo bool,
 ) (*Pagination, error) {
 	var orchestras []*Orchestra
@@ -179,9 +189,14 @@ func ListOrchestras(
 		Preload("Members").
 		Where("orchestras.is_demo = ?", isDemo)
 
+		// Apply the filter only if requested by the service
+	if conductorID != nil {
+		query = query.Where("orchestras.conductor_id = ?", *conductorID)
+	}
+
 	// 1. Filter by orchestra name / safe_name
 	if search != nil && *search != "" {
-		logger.DB.Info("search %s SearchMode %s", *search, pagination.SearchMode)
+		logger.DB.Debug("search (Orchestra Name): %s SearchMode %s", *search, pagination.SearchMode)
 		searchTerm := buildSearchTerm(*search, pagination.SearchMode)
 		query = query.Where(
 			"(orchestras.name LIKE ? OR orchestras.safe_name LIKE ?)",
@@ -190,14 +205,12 @@ func ListOrchestras(
 		)
 	}
 
-	// 2. Filter by member name via orchestra_members -> users
-	if memberName != nil && *memberName != "" {
-		logger.DB.Info("memberName %s SearchMode %s", *memberName, pagination.SearchMode)
-		memberTerm := buildSearchTerm(*memberName, pagination.SearchMode)
+	// 2. Filter by member ID via orchestra_members
+	if memberID != nil && *memberID != 0 {
+		logger.DB.Info("memberID %d", *memberID)
 		query = query.
 			Joins("JOIN orchestra_members ON orchestra_members.orchestra_id = orchestras.id").
-			Joins("JOIN users ON users.id = orchestra_members.user_id").
-			Where("users.username LIKE ?", memberTerm).
+			Where("orchestra_members.user_id = ?", *memberID).
 			Distinct("orchestras.*")
 	}
 
@@ -222,5 +235,61 @@ func buildSearchTerm(value, mode string) string {
 		fallthrough
 	default:
 		return "%" + value + "%"
+	}
+}
+
+func ListOrchestraMembers(
+	db *gorm.DB,
+	orchestraID uint32,
+	pagination *Pagination,
+	memberID *uint32,
+	isDemo bool,
+) (*Pagination, error) {
+	var members []*User
+
+	query := db.Table("users").
+		Joins("JOIN orchestra_members ON orchestra_members.user_id = users.id").
+		Joins("JOIN orchestras ON orchestras.id = orchestra_members.orchestra_id").
+		Where("orchestra_members.orchestra_id = ?", orchestraID).
+		Where("orchestras.is_demo = ?", isDemo)
+
+	if memberID != nil && *memberID != 0 {
+		logger.DB.Info("memberID (member_id) : %d", *memberID)
+		query = query.Where("users.id = ?", *memberID)
+	}
+
+	// Computed Sort
+	finalSort := getOrchestraMembersSort(pagination.Sort)
+
+	err := query.Scopes(paginate(pagination, query, finalSort, "users")).
+		Find(&members).Error
+	if err != nil {
+		return nil, err
+	}
+
+	pagination.Rows = members
+	return pagination, nil
+}
+
+func getOrchestraMembersSort(sort string) string {
+	switch strings.TrimSpace(sort) {
+	case "id ASC":
+		return "users.id ASC"
+	case "id DESC":
+		return "users.id DESC"
+	case "username ASC":
+		return "users.username ASC"
+	case "username DESC":
+		return "users.username DESC"
+	case "created_at ASC":
+		return "users.created_at ASC"
+	case "created_at DESC":
+		return "users.created_at DESC"
+	case "updated_at ASC":
+		return "users.updated_at ASC"
+	case "updated_at DESC":
+		return "users.updated_at DESC"
+	default:
+		return "users.updated_at DESC"
 	}
 }

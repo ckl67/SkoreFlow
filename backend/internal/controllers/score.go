@@ -331,7 +331,7 @@ func (ctrl *ScoreController) GetScoresPage(c *gin.Context) {
 	uid := c.GetUint32("user_id")
 
 	var form forms.GetScoresPageRequest
-	if err := c.ShouldBind(&form); err != nil {
+	if err := c.ShouldBindQuery(&form); err != nil {
 		responses.FAIL(c, http.StatusBadRequest, err)
 		return
 	}
@@ -407,7 +407,7 @@ func (ctrl *ScoreController) GetDemoScoresPage(c *gin.Context) {
 	uid := config.IDUserDemo
 
 	var form forms.GetScoresPageRequest
-	if err := c.ShouldBind(&form); err != nil {
+	if err := c.ShouldBindQuery(&form); err != nil {
 		responses.FAIL(c, http.StatusBadRequest, err)
 		return
 	}

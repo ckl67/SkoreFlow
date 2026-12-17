@@ -30,4 +30,5 @@ const (
 	IDGuitar     uint32 = 17
 	IDBass       uint32 = 18
 	IDDrum       uint32 = 19
+	IDVoice      uint32 = 20
 )

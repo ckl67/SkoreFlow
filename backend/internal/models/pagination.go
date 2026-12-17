@@ -68,8 +68,8 @@ func (p *Pagination) GetSort() string {
 		"id": "id",
 
 		// Names
-		"name":     "name",
-		"composer": "composer", // or "safe_name" if you’d prefer to sort by safe_name
+		"name": "name",
+		//"composer": "name", // or "safe_name" if you’d prefer to sort by safe_name
 
 		// OrchestraMember
 		"member": "name", // will corresponds to one of the OrchestraMember "user-id" name !

@@ -25,6 +25,7 @@ curl http://localhost:8080/api/${API_VERSION}/demo/composers | jq
 curl -I http://192.168.1.138:8080/api/${API_VERSION}/demo/composers/1/picture
 curl -I http://192.168.1.138:8080/api/${API_VERSION}/demo/composers/1/thumbnail
 
+curl "http://localhost:8080/api/v1/demo/composers?page=1&limit=6&sort=name+asc&used=true&isVerified=true" | jq
 
 ```
 

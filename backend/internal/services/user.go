@@ -632,3 +632,61 @@ func (s *UserService) UpdatePreferences(uid uint32, input forms.UpdatePreference
 
 	return &user, nil
 }
+
+// GetUserOrchestrasPage
+// Retrieves a paginated list of orchestras based on search criteria.
+//
+//	if userID = conductor, we will list all the orchestras belonging to the conductor
+//	if user Role = admin, we will list all the orchestras
+func (s *UserService) GetUserOrchestrasPage(userID uint32, isDemo bool, form forms.GetUserOrchestrasPageRequest) (*models.Pagination, error) {
+
+	var conductorFilter *uint32
+
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.Limit <= 0 {
+		form.Limit = 10
+	}
+
+	pagination := models.Pagination{
+		Sort:       form.SortBy,
+		SearchMode: form.SearchMode,
+		Limit:      form.Limit,
+		Page:       form.Page,
+	}
+
+	// 1. User must exist
+	user := models.User{}
+	if err := user.FindByID(s.db, userID); err != nil {
+		return nil, apperrors.ErrUserNotFound
+	}
+
+	// Will recover all orchestras
+	conductorFilter = nil
+
+	// Verify allowed Sort & SearchMode
+	pagination.Sort = pagination.GetSort()
+	pagination.SearchMode = pagination.GetSearchMode()
+
+	logger.Orchestra.Debug("(Service - GetUserOrchestrasPage): sort=%s searchMode=%s ",
+		pagination.Sort,
+		pagination.SearchMode)
+
+	// form.Name can be nil
+	result, err := models.ListOrchestras(s.db, conductorFilter, &pagination, form.Name, &userID, isDemo)
+	if err != nil {
+		logger.Orchestra.Error("Failed to list orchestras: %v", err)
+		return nil, err
+	}
+
+	if result == nil || len(result.Rows.([]*models.Orchestra)) == 0 {
+		if form.Name != nil {
+			logger.Orchestra.Warn("No orchestras found for search: %s", *form.Name)
+		} else {
+			logger.Orchestra.Warn("No orchestras found")
+		}
+	}
+
+	return result, err
+}

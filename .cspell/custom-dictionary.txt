@@ -18,6 +18,7 @@ mailpit
 microservices
 NTFS
 Ochestra
+Phylarmony
 setlog
 setuptools
 skore

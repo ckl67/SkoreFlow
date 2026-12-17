@@ -150,6 +150,115 @@ func (s *SeederService) SeederComposer(name string, epoch string, externalURL st
 	return nil
 }
 
+/*
+SeederOrchestratorCreate, will create an orchestra name belonging to a conductor.
+Demo mode is not mandatory, because in the demo mode we will not allow
+to create an orchestra via an url
+  - uid  : userID of conductor
+  - name : orchestra name
+
+return
+  - ID : Created Orchestra ID
+  - error
+*/
+func (s *SeederService) SeederOrchestratorCreate(uid uint32, name string, demo bool) (uint32, error) {
+
+	// 1. Only user with CanBeConductor=true can create an orchestra
+	user := models.User{}
+	if err := user.FindByID(s.db, uid); err != nil {
+		return 0, err
+	}
+
+	if !user.CanBeConductor {
+		return 0, apperrors.ErrUserMustBeConductor
+	}
+
+	// 2. Mandatory fields validation
+	if name == "" {
+		return 0, apperrors.ErrOrchestraNameMandatory
+	}
+
+	safeName := format.SanitizeName(name)
+
+	// 3. Build model with default values
+	orchestra := models.Orchestra{
+		ConductorID: uid,
+		Name:        name,
+		SafeName:    safeName,
+		IsDemo:      demo,
+	}
+
+	if err := orchestra.Create(s.db); err != nil {
+		return 0, err
+	}
+
+	return orchestra.ID, nil
+}
+
+/*
+SeederOrchestratorAddMember
+Will add an user to an orchestra.
+Demo mode is not mandatory, because in the demo mode we will not allow
+to add members in an orchestra via an url
+  - uid  : userID of conductor
+  - orchestraID : Orchestra ID
+  - memberUserID : userID of the member to add to the orchestra
+
+return
+  - error
+*/
+func (s *SeederService) SeederOrchestratorAddMember(uid uint32, orchestraID uint32, memberUserID uint32) error {
+
+	// 1. Only user with CanBeConductor=true can create an orchestra
+	user := models.User{}
+	if err := user.FindByID(s.db, uid); err != nil {
+		return err
+	}
+
+	if !user.CanBeConductor {
+		return fmt.Errorf("(SeederOrchestratorAddMember) user must be conductor")
+	}
+
+	// 2. Mandatory fields validation
+	if orchestraID == 0 || memberUserID == 0 {
+		return apperrors.ErrOrchestraMandatory
+	}
+
+	// 3. Load orchestra and verify conductor ownership
+	orchestra := models.Orchestra{}
+	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+		return apperrors.ErrOrchestraNotFound
+	}
+	if orchestra.ConductorID != uid {
+		return apperrors.ErrAccessForbidden
+	}
+
+	// 4. Load target user to add
+	member := models.User{}
+	if err := member.FindByID(s.db, memberUserID); err != nil {
+		return apperrors.ErrUserNotFound
+	}
+
+	// 5. Check existing membership idempotently
+	count, err := orchestra.FindMemberByID(s.db, member.ID)
+	if err != nil {
+		logger.Orchestra.Error("(SeederOrchestratorAddMember) failed to check existing membership: %v", err)
+		return err
+	}
+	if count > 0 {
+		logger.Orchestra.Debug("(SeederOrchestratorAddMember) user %d is already a member of orchestra %d", member.ID, orchestra.ID)
+		return nil
+	}
+
+	// 6. Persist membership via GORM association (orchestra_members)
+	if err := orchestra.AddMember(s.db, &member); err != nil {
+		logger.Orchestra.Error("(SeederOrchestratorAddMember) failed to add member: %v", err)
+		return err
+	}
+	return nil
+
+}
+
 // creation workflow of a score.
 // Score creates a demo or test score during application startup.
 func (s *SeederService) SeederScore(

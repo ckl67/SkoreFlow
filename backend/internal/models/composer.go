@@ -14,6 +14,7 @@ package models
 //   specific entity instance (e.g., (c *Composer) Delete(db) using c.ID).
 
 import (
+	"backend/infrastructure/logger"
 	"time"
 
 	"gorm.io/gorm"
@@ -101,9 +102,12 @@ func (c *Composer) List(
 	sort := pagination.Sort
 	searchMode := pagination.SearchMode
 
+	logger.DB.Info("sort %s ", sort)
+
 	// Search filter
 	var searchTerm string
 	if search != nil && *search != "" {
+		logger.DB.Info("search %s SearchMode %s", *search, searchMode)
 		// 		% is a wildcard SQL used by LIKE --> no exact search !
 		switch searchMode {
 		case "contains":
@@ -126,7 +130,7 @@ func (c *Composer) List(
 	if isUsed != nil && *isUsed {
 		query = query.
 			Joins("JOIN scores ON scores.composer_id = composers.id").
-			Where("scores.UserID = ?", userId).
+			Where("scores.user_id = ?", userId).
 			Distinct("composers.*")
 	}
 
@@ -137,7 +141,9 @@ func (c *Composer) List(
 	}
 	// Execute query with pagination
 	// Scopes can accept several functions see: https://gorm.io/docs/scopes.html
-	err := query.Scopes(paginate(pagination, query, sort, "composers")).Find(&composers).Error
+	err := query.
+		//Debug().
+		Scopes(paginate(pagination, query, sort, "composers")).Find(&composers).Error
 	if err != nil {
 		return nil, err
 	}

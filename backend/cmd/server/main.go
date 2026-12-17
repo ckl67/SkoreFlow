@@ -35,7 +35,7 @@ func main() {
 	logger.SetModuleLevel("login", "info")
 	logger.SetModuleLevel("user", "info")
 	logger.SetModuleLevel("score", "debug")
-	logger.SetModuleLevel("composer", "info")
+	logger.SetModuleLevel("composer", "debug")
 	logger.SetModuleLevel("orchestra", "debug")
 	logger.SetModuleLevel("db", "debug")
 	logger.SetModuleLevel("http", "info")

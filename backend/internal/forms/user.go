@@ -115,6 +115,12 @@ type AdminUpdateUserRequest struct {
 	IsVerified *bool   `json:"isVerified"`
 }
 
+// GetUserOrchestrasPageRequest defines pagination and filtering for orchestras listing.
+type GetUserOrchestrasPageRequest struct {
+	PaginatedRequest
+	Name *string `form:"name"`
+}
+
 // ====================================================================================
 // ValidateForm performs custom validation for CreateComposerRequest.
 // Validations:

@@ -54,7 +54,7 @@ var (
 	ErrSelfAccountProtection = errors.New("An admin cannot delete its own account")
 
 	// User Orchestra
-	ErrUserMustBeConductor = errors.New("User must have the right to create an Ochestra")
+	ErrUserMustBeConductor = errors.New("User must have the right to control an Ochestra")
 
 	// Orchestra
 	ErrOrchestraNotFound       = errors.New("Orchestra Not found")

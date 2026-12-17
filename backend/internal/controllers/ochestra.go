@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
 	"backend/internal/dto"
@@ -8,6 +9,7 @@ import (
 	"backend/internal/models"
 	"backend/internal/services"
 	"backend/pkg/responses"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -156,16 +158,16 @@ func (ctrl *OrchestraController) GetOrchestrasPage(c *gin.Context) {
 
 	// - %v : displays the values of the structure.
 	// - %+v : displays the values alongside the field names.
-	//logger.Orchestra.Info("(Controller GetOrchestrasPage) form : %+v", form)
+	// logger.Orchestra.Info("(Controller GetOrchestrasPage) form : %+v", form)
 
-	logger.Orchestra.Info("(Controller GetOrchestrasPage) user_id =%d:", uid)
+	logger.Orchestra.Debug("(Controller GetOrchestrasPage) user_id =%d:", uid)
 	if form.Name != nil {
-		logger.Orchestra.Info("   Search: %s", *form.Name)
+		logger.Orchestra.Debug("   Search: %s", *form.Name)
 	}
-	if form.Member != nil {
-		logger.Orchestra.Info("   Search: %s", *form.Member)
+	if form.MemberID != nil {
+		logger.Orchestra.Debug("   Member Id: %d", *form.MemberID)
 	}
-	logger.Orchestra.Info("   (IsDemo =%t ) | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s",
+	logger.Orchestra.Debug("   (IsDemo =%t ) | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s",
 		isDemo, form.Page, form.Limit, form.SortBy, form.SearchMode)
 
 	// 3. Validation
@@ -220,6 +222,161 @@ func (ctrl *OrchestraController) GetOrchestrasPage(c *gin.Context) {
 		TotalRows:  pagination.TotalRows,
 		TotalPages: pagination.TotalPages,
 		Orchestras: dto.ToOrchestrasPublicResponse(orchestras),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
+}
+
+// GetDemoOrchestrasPage fetches a paginated list of orchestras with optional search filters
+func (ctrl *OrchestraController) GetDemoOrchestrasPage(c *gin.Context) {
+	uid := config.IDConductorDemo
+	isDemo := true
+
+	// Be care Gin does not check that the parameters received in the URL correspond
+	// exclusively to the fields declared in your structure.
+	// conversion of HTTP parameters to Go structure
+	var form forms.GetOrchestrasPageRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		responses.FAIL(c, http.StatusBadRequest, err)
+		return
+	}
+
+	// - %v : displays the values of the structure.
+	// - %+v : displays the values alongside the field names.
+	//logger.Orchestra.Info("(Controller GetDemoOrchestrasPage) form : %+v", form)
+
+	logger.Orchestra.Info("(Controller GetDemoOrchestrasPage) user_id =%d:", uid)
+	if form.Name != nil {
+		logger.Orchestra.Debug("   Search: %s", *form.Name)
+	}
+	if form.MemberID != nil {
+		logger.Orchestra.Debug("   Search: %d", *form.MemberID)
+	}
+	logger.Orchestra.Debug("   (IsDemo =%t ) | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s",
+		isDemo, form.Page, form.Limit, form.SortBy, form.SearchMode)
+
+	// 3. Validation
+	if err := form.ValidateForm(); err != nil {
+		responses.FAIL(c, http.StatusBadRequest, err)
+		return
+	}
+
+	pagination, err := ctrl.service.GetOrchestrasPage(uid, isDemo, form)
+	if err != nil {
+		responses.FAIL(c, http.StatusInternalServerError, err)
+		return
+	}
+
+	// Pagination.Rows is stored as interface{} because the same Pagination
+	// structure is reused for different entities (user, scores, orchestras, ...).
+	// The "ok" value prevents a panic if Rows contains an unexpected type.
+	// Cast to Orchestra
+	var orchestras []*models.Orchestra
+	var ok bool
+	orchestras, ok = pagination.Rows.([]*models.Orchestra)
+	if !ok {
+		responses.FAIL(c, http.StatusInternalServerError, fmt.Errorf("invalid orchestras type"))
+		return
+	}
+
+	message := "orchestras retrieved successfully"
+
+	if pagination.TotalRows == 0 {
+		switch {
+		case form.Name != nil && pagination.SearchMode == "exact":
+			message = fmt.Sprintf(
+				"no orchestra found with exact name: %s",
+				*form.Name,
+			)
+
+		case form.Name != nil:
+			message = fmt.Sprintf(
+				"no orchestras found for search: %s",
+				*form.Name,
+			)
+
+		default:
+			message = "no orchestras found"
+		}
+	}
+
+	response := dto.GetOrchestrasPageResponse{
+		Message:    message,
+		Page:       pagination.Page,
+		Limit:      pagination.Limit,
+		TotalRows:  pagination.TotalRows,
+		TotalPages: pagination.TotalPages,
+		Orchestras: dto.ToOrchestrasPublicResponse(orchestras),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
+}
+
+// GetOrchestraMembersPage fetches a paginated list of orchestras with optional search filters
+func (ctrl *OrchestraController) GetOrchestraMembersPage(c *gin.Context) {
+	uid := c.GetUint32("user_id")
+	isDemo := false
+
+	var form forms.GetOrchestraMembersPageRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		responses.FAIL(c, http.StatusBadRequest, err)
+		return
+	}
+
+	logger.Orchestra.Debug("(Controller GetOrchestraMembersPage) user_id =%d:", uid)
+	if form.OrchestraID != nil {
+		logger.Orchestra.Debug("   Search (OrchestraID): %d", *form.OrchestraID)
+	}
+	if form.MemberID != nil {
+		logger.Orchestra.Debug("   Member Id: %d", *form.MemberID)
+	}
+	logger.Orchestra.Debug("   (IsDemo =%t ) | Page: %d | PageSize: %d | SortBy: %s | SearchMode :%s",
+		isDemo, form.Page, form.Limit, form.SortBy, form.SearchMode)
+
+	// 3. Pagination
+	pagination, err := ctrl.service.GetOrchestraMembersPage(uid, isDemo, form)
+	if err != nil {
+		switch {
+		case errors.Is(err, apperrors.ErrOrchestraInvalidID):
+			responses.FAIL(c, http.StatusBadRequest, err)
+		case errors.Is(err, apperrors.ErrUserMustBeConductor), errors.Is(err, apperrors.ErrAccessForbidden):
+			responses.FAIL(c, http.StatusForbidden, err)
+		case errors.Is(err, apperrors.ErrOrchestraNotFound), errors.Is(err, apperrors.ErrUserNotFound):
+			responses.FAIL(c, http.StatusNotFound, err)
+		default:
+			logger.Orchestra.Error("(Controller GetOrchestraMembersPage) service error: %v", err)
+			responses.FAIL(c, http.StatusInternalServerError, err)
+		}
+		return
+	}
+	// Pagination.Rows is stored as interface{} because the same Pagination
+	// structure is reused for different entities (user, scores, orchestras, ...).
+	// The "ok" value prevents a panic if Rows contains an unexpected type.
+
+	// Cast to User
+	var users []*models.User
+	var ok bool
+	users, ok = pagination.Rows.([]*models.User)
+	if !ok {
+		responses.FAIL(c, http.StatusInternalServerError, fmt.Errorf("invalid users type"))
+		return
+	}
+
+	message := fmt.Sprintf("orchestra %d - user(s) retrieved successfully ", *form.OrchestraID)
+
+	if pagination.TotalRows == 0 {
+		message = "no users found"
+	}
+
+	response := dto.GetUsersPageResponse{
+		Message:    message,
+		Page:       pagination.Page,
+		Limit:      pagination.Limit,
+		TotalRows:  pagination.TotalRows,
+		TotalPages: pagination.TotalPages,
+		Users:      dto.ToUsersPublicResponse(users),
 	}
 
 	responses.SUCCESS(c, http.StatusOK, response)

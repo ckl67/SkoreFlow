@@ -29,7 +29,7 @@ func RegisterRoutes(
 	RegisterHealthRoutes(rg, serverVersion)
 
 	// Demo routes
-	RegisterDemoRoutes(rg, composerCtrl, scoreCtrl)
+	RegisterDemoRoutes(rg, userCtrl, composerCtrl, orchestraCtrl, scoreCtrl)
 
 	// Authentication routes (public)
 	RegisterAuthRoutes(rg, authCtrl, userCtrl)

@@ -201,6 +201,32 @@ describe('🎼 Composer API - From the User Point of view', () => {
     }
   });
 
+  it('should sort composers by name asc', async () => {
+    const res = await GetComposersPage(
+      {
+        page: 1,
+        limit: 5,
+        sort: 'name asc',
+        used: true,
+        isVerified: true,
+      },
+      TOKEN_USER1
+    );
+
+    expect(res.status).toBe(200);
+
+    const composers = res.data.data!.composers;
+
+    expect(composers.length).toBeGreaterThan(1);
+
+    for (let i = 1; i < composers.length; i++) {
+      const prevName = composers[i - 1].name;
+      const currName = composers[i].name;
+
+      expect(prevName.localeCompare(currName)).toBeLessThanOrEqual(0);
+    }
+  });
+
   // ----------------------------------------------------------------------------
 
   it('should fallback on invalid sort', async () => {

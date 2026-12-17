@@ -32,7 +32,7 @@ func RegisterRoutes(
 
 	// Direct REUSE of V1 modules that have NOT changed
 	// Demo routes
-	v1.RegisterDemoRoutes(rg, composerCtrl, scoreCtrl)
+	v1.RegisterDemoRoutes(rg, userCtrl, composerCtrl, orchestraCtrl, scoreCtrl)
 
 	// Authentication routes (public)
 	v1.RegisterAuthRoutes(rg, authCtrl, userCtrl)

@@ -2,6 +2,7 @@
 package services
 
 import (
+	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
 	"backend/internal/forms"
@@ -139,7 +140,12 @@ func (s *OrchestraService) AddMember(
 
 // GetOrchestrasPage
 // Retrieves a paginated list of orchestras based on search criteria.
+//
+//	if userID = conductor, we will list all the orchestras belonging to the conductor
+//	if user Role = admin, we will list all the orchestras
 func (s *OrchestraService) GetOrchestrasPage(userID uint32, isDemo bool, form forms.GetOrchestrasPageRequest) (*models.Pagination, error) {
+
+	var conductorFilter *uint32
 
 	if form.Page <= 0 {
 		form.Page = 1
@@ -155,6 +161,27 @@ func (s *OrchestraService) GetOrchestrasPage(userID uint32, isDemo bool, form fo
 		Page:       form.Page,
 	}
 
+	// 1. Only user with CanBeConductor=true or admin can list the orchestra,
+	user := models.User{}
+	if err := user.FindByID(s.db, userID); err != nil {
+		return nil, apperrors.ErrUserNotFound
+	}
+
+	if user.Role == config.RoleAdmin {
+		conductorFilter = nil
+	} else {
+		if !user.CanBeConductor {
+			return nil, apperrors.ErrUserMustBeConductor
+		}
+		conductorFilter = &userID
+	}
+
+	// As soon we provide a MemberID, we want to recover all orchestras
+	// for the MemberID
+	//if (form.MemberID != nil) && (*form.MemberID != 0) {
+	//	conductorFilter = nil
+	//}
+
 	// Verify allowed Sort & SearchMode
 	pagination.Sort = pagination.GetSort()
 	pagination.SearchMode = pagination.GetSearchMode()
@@ -163,8 +190,8 @@ func (s *OrchestraService) GetOrchestrasPage(userID uint32, isDemo bool, form fo
 		pagination.Sort,
 		pagination.SearchMode)
 
-	// form.Name or form.Member can be nil
-	result, err := models.ListOrchestras(s.db, &pagination, form.Name, form.Member, isDemo)
+	// form.Name or form.MemberID can be nil
+	result, err := models.ListOrchestras(s.db, conductorFilter, &pagination, form.Name, form.MemberID, isDemo)
 	if err != nil {
 		logger.Orchestra.Error("Failed to list orchestras: %v", err)
 		return nil, err
@@ -176,6 +203,71 @@ func (s *OrchestraService) GetOrchestrasPage(userID uint32, isDemo bool, form fo
 		} else {
 			logger.Orchestra.Warn("No orchestras found")
 		}
+	}
+
+	return result, err
+}
+
+// GetOrchestraMembersPage
+// Retrieves a paginated list of users based on search criteria.
+func (s *OrchestraService) GetOrchestraMembersPage(userID uint32, isDemo bool, form forms.GetOrchestraMembersPageRequest) (*models.Pagination, error) {
+
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.Limit <= 0 {
+		form.Limit = 10
+	}
+
+	if form.OrchestraID == nil || *form.OrchestraID == 0 {
+		return nil, apperrors.ErrOrchestraInvalidID
+	}
+	orchestraID := *form.OrchestraID
+
+	pagination := models.Pagination{
+		Sort:       form.SortBy,
+		SearchMode: form.SearchMode,
+		Limit:      form.Limit,
+		Page:       form.Page,
+	}
+
+	// 1. Only user with CanBeConductor=true or admin can list the orchestra,
+	user := models.User{}
+	if err := user.FindByID(s.db, userID); err != nil {
+		return nil, apperrors.ErrUserNotFound
+	}
+	if user.Role != config.RoleAdmin {
+		if !user.CanBeConductor {
+			return nil, apperrors.ErrUserMustBeConductor
+		}
+	}
+	// 3. Load orchestra and verify conductor ownership
+	// checks that the conductor checks only his orchestras
+	orchestra := models.Orchestra{}
+	if user.Role != config.RoleAdmin {
+		if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+			return nil, apperrors.ErrOrchestraNotFound
+		}
+		if orchestra.ConductorID != userID {
+			return nil, apperrors.ErrAccessForbidden
+		}
+	}
+
+	pagination.Sort = pagination.GetSort()
+	pagination.SearchMode = pagination.GetSearchMode()
+
+	logger.Orchestra.Debug("(Service - GetOrchestraMembersPage): sort=%s searchMode=%s ",
+		pagination.Sort,
+		pagination.SearchMode)
+
+	result, err := models.ListOrchestraMembers(s.db, orchestraID, &pagination, form.MemberID, isDemo)
+	if err != nil {
+		logger.Orchestra.Error("Failed to list users: %v", err)
+		return nil, err
+	}
+
+	if result == nil || len(result.Rows.([]*models.User)) == 0 {
+		logger.Orchestra.Warn("No users found")
 	}
 
 	return result, err

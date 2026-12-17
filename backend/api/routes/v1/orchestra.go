@@ -27,6 +27,7 @@ func RegisterOrchestraRoutes(rg *gin.RouterGroup, orchestraCtrl *controllers.Orc
 		orchestraGroup.POST("/orchestras", orchestraCtrl.CreateOrchestra)       // --vitest
 		orchestraGroup.POST("/orchestras/:id/members", orchestraCtrl.AddMember) // --vitest
 		orchestraGroup.GET("/orchestras", orchestraCtrl.GetOrchestrasPage)
+		orchestraGroup.GET("/orchestras/members", orchestraCtrl.GetOrchestraMembersPage)
 
 		// -----------------------------------------------------
 	}

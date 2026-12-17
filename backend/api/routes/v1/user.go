@@ -25,6 +25,8 @@ func RegisterUserRoutes(rg *gin.RouterGroup, userCtrl *controllers.UserControlle
 		userGroup.GET("/me/preferences", userCtrl.GetPreferences)
 		userGroup.PUT("/me/preferences", userCtrl.UpdatePreferences)
 
+		userGroup.GET("/me/orchestras", userCtrl.GetUserOrchestrasPage)
+
 		// Return Data
 		userGroup.GET("/me/avatar", userCtrl.GetAvatar)  //
 		userGroup.HEAD("/me/avatar", userCtrl.GetAvatar) //

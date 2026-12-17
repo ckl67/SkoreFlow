@@ -1,4 +1,4 @@
-//cspell:ignore datatypes
+//cspell:ignore datatypes IDCD
 package api
 
 import (
@@ -82,6 +82,9 @@ func Start(version string) {
 		}
 	}
 
+	// Orchestra
+	oIDCD1_1, _ := appServer.seederService.SeederOrchestratorCreate(config.IDConductorDemo, "Phylarmony of Budapest Demo", true)
+	appServer.seederService.SeederOrchestratorAddMember(config.IDConductorDemo, oIDCD1_1, config.IDUserDemo)
 	// Scores
 	// ====>> Files stored in demo/scores/
 
@@ -158,14 +161,13 @@ func Start(version string) {
 		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", config.RoleModerator, "users/moderator.png", false)
 		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", config.RoleUser, "users/male.png", true)
 		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", config.RoleUser, "users/male.png", true)
-		// conductor1 : flute , violin , piano
 		appServer.seederService.User("flute", "flute@test.com", "password123", config.RoleUser, "users/male.png", false)
 		appServer.seederService.User("violin", "violin@test.com", "password123", config.RoleUser, "users/male.png", false)
 		appServer.seederService.User("piano", "piano@test.com", "password123", config.RoleUser, "users/female.png", false)
-		// conductor2 : guitar , bass , drum , piano , violin
 		appServer.seederService.User("guitar", "guitar@test.com", "password123", config.RoleUser, "users/male.png", false)
 		appServer.seederService.User("bass", "bass@test.com", "password123", config.RoleUser, "users/male.png", false)
 		appServer.seederService.User("drum", "drum@test.com", "password123", config.RoleUser, "users/female.png", false)
+		appServer.seederService.User("voice", "voice@test.com", "password123", config.RoleUser, "users/female.png", false)
 
 		// Composers
 		// Files stored in ../testauto/backend/resources/composers/
@@ -200,6 +202,26 @@ func Start(version string) {
 				logger.Composer.Fatal("Seed failed: %v", err)
 			}
 		}
+
+		// Orchestrator
+		// create Orchestra
+		oIDC1_1, _ := appServer.seederService.SeederOrchestratorCreate(config.IDConductor1, "Phylarmony of Prague", false)
+		oIDC2_1, _ := appServer.seederService.SeederOrchestratorCreate(config.IDConductor2, "Jazz Band Budapest", false)
+		oIDC2_2, _ := appServer.seederService.SeederOrchestratorCreate(config.IDConductor2, "Hard Rock Band : The ThunderSplash", false)
+
+		// Add some users to Orchestrator
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor1, oIDC1_1, config.IDFlute)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor1, oIDC1_1, config.IDPiano)
+
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_1, config.IDFlute)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_1, config.IDViolin)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_1, config.IDVoice)
+
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_2, config.IDFlute)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_2, config.IDGuitar)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_2, config.IDBass)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_2, config.IDDrum)
+		appServer.seederService.SeederOrchestratorAddMember(config.IDConductor2, oIDC2_2, config.IDVoice)
 
 		// Scores
 		// Files stored in ../testauto/backend/resources/scores/

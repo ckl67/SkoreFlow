@@ -2,7 +2,21 @@
 
 # GO, React and Javascript most important rules
 
-##
+## curl
+
+Both are equivalent
+but
+--data-urlencode becomes particularly useful whenever your value contains a space, an &, an accent or a shell variable.
+
+```shell
+curl -H "Authorization: Bearer $TOKEN_CONDUCTOR2" http://localhost:8080/api/${API_VERSION}/orchestras?name=jazz | jq
+
+curl -sG -H "Authorization: Bearer $TOKEN_CONDUCTOR2" \
+"http://localhost:8080/api/${API_VERSION}/orchestras" \
+--data-urlencode "name=jazz" | jq
+```
+
+## Logger
 
 ```go
 logger.Orchestra.Info("(Controller GetOrchestrasPage) form = %+v", form)

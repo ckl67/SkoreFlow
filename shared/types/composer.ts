@@ -47,6 +47,7 @@ export type GetComposersPageRequest = {
   sort?: string;
   searchMode?: string;
   name?: string;
+  used?: boolean; // will return only the composers with relevant scores for the user,
   isVerified?: boolean;
 };
 

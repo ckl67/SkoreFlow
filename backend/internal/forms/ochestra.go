@@ -25,8 +25,14 @@ type AddMemberRequest struct {
 // GetOrchestrasPageRequest defines pagination and filtering for orchestras listing.
 type GetOrchestrasPageRequest struct {
 	PaginatedRequest
-	Name   *string `form:"name"`
-	Member *string `form:"member"`
+	Name     *string `form:"name"`
+	MemberID *uint32 `form:"member_id"`
+}
+
+type GetOrchestraMembersPageRequest struct {
+	PaginatedRequest
+	OrchestraID *uint32 `form:"orchestra_id"`
+	MemberID    *uint32 `form:"member_id"`
 }
 
 func (req *CreateOrchestraRequest) ValidateForm() error {
@@ -47,10 +53,5 @@ func (req *GetOrchestrasPageRequest) ValidateForm() error {
 
 	}
 
-	if req.Member != nil {
-		if strings.TrimSpace(*req.Member) == "" {
-			return errors.New("Orchestra name is required")
-		}
-	}
 	return nil
 }
