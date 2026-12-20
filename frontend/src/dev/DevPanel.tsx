@@ -60,6 +60,51 @@ export default function DevPanel() {
     );
   }
   //---
+  function fillConductor1() {
+    window.dispatchEvent(
+      new CustomEvent('dev:fill-login', {
+        detail: {
+          email: 'conductor1@test.com',
+          password: 'password123',
+        },
+      })
+    );
+  }
+
+  //---
+  function fillConductor2() {
+    window.dispatchEvent(
+      new CustomEvent('dev:fill-login', {
+        detail: {
+          email: 'conductor2@test.com',
+          password: 'password123',
+        },
+      })
+    );
+  }
+  //---
+  function fillViolin() {
+    window.dispatchEvent(
+      new CustomEvent('dev:fill-login', {
+        detail: {
+          email: 'violin@test.com',
+          password: 'password123',
+        },
+      })
+    );
+  }
+  //---
+  function fillFlute() {
+    window.dispatchEvent(
+      new CustomEvent('dev:fill-login', {
+        detail: {
+          email: 'flute@test.com',
+          password: 'password123',
+        },
+      })
+    );
+  }
+  //---
   function fillModerator() {
     window.dispatchEvent(
       new CustomEvent('dev:fill-login', {
@@ -146,6 +191,34 @@ export default function DevPanel() {
           onClick={fillUser2}
         >
           👤 User2
+        </button>
+        {/*------*/}
+        <button
+          className="rounded border bg-gray-50 p-1 hover:bg-gray-100 font-medium text-left"
+          onClick={fillConductor1}
+        >
+          🤵🏻 Conductor1
+        </button>
+        {/*------*/}
+        <button
+          className="rounded border bg-gray-50 p-1 hover:bg-gray-100 font-medium text-left"
+          onClick={fillConductor2}
+        >
+          🤵🏻 Conductor2
+        </button>
+        {/*------*/}
+        <button
+          className="rounded border bg-gray-50 p-1 hover:bg-gray-100 font-medium text-left"
+          onClick={fillViolin}
+        >
+          🎻 Violin
+        </button>
+        {/*------*/}
+        <button
+          className="rounded border bg-gray-50 p-1 hover:bg-gray-100 font-medium text-left"
+          onClick={fillFlute}
+        >
+          🪈 Flute
         </button>
         {/*------*/}
         <button

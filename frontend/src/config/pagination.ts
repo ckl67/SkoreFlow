@@ -10,4 +10,8 @@ export const Pagination = {
   users: {
     defaultLimit: 7,
   },
+
+  orchestras: {
+    defaultLimit: 7,
+  },
 };

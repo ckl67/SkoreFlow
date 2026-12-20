@@ -5,8 +5,8 @@ import "backend/internal/models"
 type OrchestraPublicResponse struct {
 	ID          uint32 `json:"id"`
 	Name        string `json:"name"`
-	ConductorID uint32 `json:"conductorId"`
-	IsDemo      bool   `json:"isDemo"`
+	ConductorID uint32 `json:"conductor_id"`
+	IsDemo      bool   `json:"is_demo"`
 }
 
 type CreateOrchestraResponse struct {

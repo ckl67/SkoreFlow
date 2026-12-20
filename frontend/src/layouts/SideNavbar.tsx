@@ -65,7 +65,7 @@ export default function SideNavbar() {
         {/*  --- Conductor --- */}
         <li>
           <Link
-            to="/pending"
+            to="/orchestras"
             title={t('menu.conductor')}
             className="
               flex items-center justify-center

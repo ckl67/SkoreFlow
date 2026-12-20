@@ -21,12 +21,18 @@ import (
 type SeederService struct {
 	db              *gorm.DB
 	paths           *storagepath.Paths
+	userService     *UserService
 	composerService *ComposerService
 	scoreService    *ScoreService
 }
 
 // NewSeederService creates a new SeederService instance.
-func NewSeederService(db *gorm.DB, paths *storagepath.Paths, composerService *ComposerService, scoreService *ScoreService) *SeederService {
+func NewSeederService(
+	db *gorm.DB,
+	paths *storagepath.Paths,
+	userService *UserService,
+	composerService *ComposerService,
+	scoreService *ScoreService) *SeederService {
 
 	if composerService == nil {
 		panic("ComposerService is required for SeederService")
@@ -38,13 +44,13 @@ func NewSeederService(db *gorm.DB, paths *storagepath.Paths, composerService *Co
 	return &SeederService{
 		db:              db,
 		paths:           paths,
+		userService:     userService,
 		composerService: composerService,
 		scoreService:    scoreService,
 	}
 }
 
 // User
-// For default avatars no file are saved
 func (s *SeederService) User(
 	name string,
 	email string,
@@ -52,6 +58,7 @@ func (s *SeederService) User(
 	role int,
 	avatar string,
 	canBeConductor bool,
+	assetsPictures bool,
 ) error {
 	var user models.User
 
@@ -86,6 +93,29 @@ func (s *SeederService) User(
 		return err
 	}
 
+	// Will force to read external avatar pictures
+	if !assetsPictures {
+		picturePath := avatar
+
+		// 5. Store picture
+		if picturePath != "" {
+
+			logger.Main.Debug("((s *SeederService) Avatar):: picturePath %s ", picturePath)
+
+			file, err := os.Open(picturePath)
+			if err != nil {
+				return fmt.Errorf("cannot open seed image %q: %w", picturePath, err)
+			}
+			defer file.Close()
+			_, err = s.userService.StoreAvatar(newUser.ID, file, picturePath)
+
+			if err != nil {
+				return err
+			}
+
+		}
+
+	}
 	logger.Main.Info("%s User created", name)
 	return nil
 }

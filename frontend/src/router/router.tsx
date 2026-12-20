@@ -32,6 +32,7 @@ import ScoresPage from '../pages/scores/ScoresPage';
 import ScoreSinglePage from '../pages/scores/ScoreSinglePage';
 import { config } from './../config/config';
 import ScoreCreatePage from '../pages/scores/ScoreCreatePage';
+import OrchestrasPage from '../pages/orchestras/orchestrasPage';
 
 // Public routes
 // Accessible without authentication.
@@ -142,6 +143,8 @@ export const router = createBrowserRouter([
       { path: '/composers', element: <ComposersPage /> },
       { path: '/scores', element: <ScoresPage /> },
       { path: '/scores/:id', element: <ScoreSinglePage /> },
+      { path: '/orchestras', element: <OrchestrasPage /> },
+
       {
         // Protected routes
         // Token mandatory

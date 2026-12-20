@@ -5,6 +5,7 @@ logger.setModuleLevel('auth', 'debug');
 logger.setModuleLevel('avatar', 'debug');
 logger.setModuleLevel('user', 'debug');
 logger.setModuleLevel('composer', 'debug');
+logger.setModuleLevel('orchestra', 'debug');
 logger.setModuleLevel('score', 'debug');
 logger.setModuleLevel('router', 'debug');
 logger.setModuleLevel('layout', 'info');

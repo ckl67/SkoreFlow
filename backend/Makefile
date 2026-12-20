@@ -6,7 +6,8 @@ DLV_OPTION= \
     --headless \
     --listen=:2345 \
     --api-version=2 \
-    --accept-multiclient
+    --accept-multiclient \
+		--build-flags="-tags dev"
 DLV_OUTPUT := --output=./tmp/delve/sf-backend-debug
 
 ## According to standard practice in Go, you need to run the package and not ./cmd/server/main.go
@@ -32,6 +33,7 @@ version:
 
 debug:
 	@echo "==> DEBUG main.go (Version: $(VERSION))...."
+	EXPOSE_REGISTRATION_TOKEN=true \
 	$(DLV) debug $(LDFLAGS) $(MAIN_FILE) $(DLV_OPTION) $(DLV_OUTPUT)
 
 air:
@@ -60,6 +62,7 @@ run-autotest:
 	EXPOSE_REGISTRATION_TOKEN=true \
 	SMTP_ENABLED=false \
 	PROTECTION_LEVEL=none \
+	BUILD_TAGS="-tags dev" \
 	$(GO) run -tags dev $(LDFLAGS) $(MAIN_FILE)
 	@echo "==> Running TEST environment (Version: $(VERSION))...."
 
@@ -101,7 +104,7 @@ help:
 	@echo "  make build       							: Compile the project with version injection"
 	@echo "  make run         							: Run (Prod) with version injection"
 	@echo "  make air         							: Run (Prod) with air allowing hot reload"
-	@echo "  make debugv     		  					: Debug (Dev) with version injection"
+	@echo "  make debug     		  					: Debug (Dev) with version injection"
 	@echo "  make run-test    							: Run (Test) with version injection"
 	@echo "  make cleandb-storage    				: Clean Database and Storage files"
 	@echo "  make air-dev     							: Run (Dev) with air in test mode"

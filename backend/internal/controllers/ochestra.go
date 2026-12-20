@@ -382,3 +382,41 @@ func (ctrl *OrchestraController) GetOrchestraMembersPage(c *gin.Context) {
 	responses.SUCCESS(c, http.StatusOK, response)
 
 }
+
+func (ctrl *OrchestraController) GetOrchestraMembersAvatar(c *gin.Context) {
+	// For the same route we can have different Avatar
+	// This is the reason that we have to avoid to store the picture in the cache !
+	c.Header("Vary", "Authorization")
+	c.Header("Cache-Control", "private, no-store")
+
+	callerID := c.GetUint32("user_id")
+	isDemo := false
+
+	orchestraID, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil || orchestraID == 0 {
+		responses.FAIL(c, http.StatusBadRequest, fmt.Errorf("invalid orchestra id"))
+		return
+	}
+
+	memberID, err := strconv.ParseUint(c.Param("member_id"), 10, 32)
+	if err != nil || memberID == 0 {
+		responses.FAIL(c, http.StatusBadRequest, fmt.Errorf("invalid member id"))
+		return
+	}
+
+	file, err := ctrl.service.MemberAvatarFile(callerID, uint32(orchestraID), uint32(memberID), isDemo)
+	if err != nil {
+		if errors.Is(err, apperrors.ErrUserMustBeConductor) {
+			responses.FAIL(c, http.StatusForbidden, err)
+			return
+		}
+		if errors.Is(err, apperrors.ErrOrchestraNotFound) || errors.Is(err, apperrors.ErrUserNotFound) {
+			responses.FAIL(c, http.StatusNotFound, err)
+			return
+		}
+		responses.FAIL(c, http.StatusInternalServerError, err)
+		return
+	}
+
+	c.File(file)
+}

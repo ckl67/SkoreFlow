@@ -58,9 +58,9 @@ func Start(version string) {
 	//	   uid connected   			 no authentication needed
 	//   admin = user id : 1 			demo = user id : 2
 	// -------------------------------------------------------------------------
-	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, config.RoleAdmin, "users/admin.png", false)
-	appServer.seederService.User("user demo", "userdemo@test.com", "password123", config.RoleUser, "users/default.png", false)
-	appServer.seederService.User("conductor demo", "conductordemo@test.com", "password123", config.RoleUser, "users/conductor.png", true)
+	appServer.seederService.User("admin", cfg.Admin.Email, cfg.Admin.Password, config.RoleAdmin, "users/admin.png", false, true)
+	appServer.seederService.User("user demo", "userdemo@test.com", "password123", config.RoleUser, "users/default.png", false, true)
+	appServer.seederService.User("conductor demo", "conductordemo@test.com", "password123", config.RoleUser, "users/conductor.png", true, true)
 
 	// ----------------------------- DEMO ----------------------------
 	// Demo composers
@@ -151,23 +151,60 @@ func Start(version string) {
 
 	if config.Config().DevMode.SeedData {
 		// Users
-		appServer.seederService.User("user1", "user1@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("user2", "user2@test.com", "password123", config.RoleUser, "users/female.png", false)
-		appServer.seederService.User("user3", "user3@test.com", "password123", config.RoleUser, "users/default.png", false)
-		appServer.seederService.User("user4", "user4@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("user5", "user5@test.com", "password123", config.RoleUser, "users/female.png", false)
-		appServer.seederService.User("user6", "user6@test.com", "password123", config.RoleUser, "users/default.png", false)
-		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", config.RoleModerator, "users/moderator.png", false)
-		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", config.RoleModerator, "users/moderator.png", false)
-		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", config.RoleUser, "users/male.png", true)
-		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", config.RoleUser, "users/male.png", true)
-		appServer.seederService.User("flute", "flute@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("violin", "violin@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("piano", "piano@test.com", "password123", config.RoleUser, "users/female.png", false)
-		appServer.seederService.User("guitar", "guitar@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("bass", "bass@test.com", "password123", config.RoleUser, "users/male.png", false)
-		appServer.seederService.User("drum", "drum@test.com", "password123", config.RoleUser, "users/female.png", false)
-		appServer.seederService.User("voice", "voice@test.com", "password123", config.RoleUser, "users/female.png", false)
+		// Files stored in ../testauto/backend/resources/users/
+
+		//logger.Main.Debug("appServer=%p seeder=%p", &appServer, appServer.seederService)
+
+		appServer.seederService.User("user1", "user1@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/male.png", false, false)
+
+		appServer.seederService.User("user2", "user2@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/female.png", false, false)
+
+		appServer.seederService.User("user3", "user3@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/default.png", false, false)
+
+		appServer.seederService.User("user4", "user4@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/male.png", false, false)
+
+		appServer.seederService.User("user5", "user5@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/female.png", false, false)
+
+		appServer.seederService.User("user6", "user6@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/default.png", false, false)
+
+		appServer.seederService.User("moderator1", "moderator1@test.com", "password123", config.RoleModerator,
+			"../testauto/backend/resources/users/moderator.png", false, false)
+
+		appServer.seederService.User("moderator2", "moderator2@test.com", "password123", config.RoleModerator,
+			"../testauto/backend/resources/users/moderator.png", false, false)
+
+		appServer.seederService.User("conductor1", "conductor1@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/male.png", true, false)
+
+		appServer.seederService.User("conductor2", "conductor2@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/female.png", true, false)
+
+		appServer.seederService.User("flute", "flute@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/flute.png", false, false)
+
+		appServer.seederService.User("violin", "violin@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/violin.png", false, false)
+
+		appServer.seederService.User("piano", "piano@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/piano.png", false, false)
+
+		appServer.seederService.User("guitar", "guitar@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/guitar.png", false, false)
+
+		appServer.seederService.User("bass", "bass@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/bass.png", false, false)
+
+		appServer.seederService.User("drum", "drum@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/drum.png", false, false)
+
+		appServer.seederService.User("voice", "voice@test.com", "password123", config.RoleUser,
+			"../testauto/backend/resources/users/singer.png", false, false)
 
 		// Composers
 		// Files stored in ../testauto/backend/resources/composers/

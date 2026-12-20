@@ -45,3 +45,14 @@ export type UploadAvatarResponse = {
 export type DeleteAvatarResponse = {
   message: string;
 };
+
+// -------------------
+
+export type GetUsersPageResponse = {
+  message: string;
+  page: number;
+  limit: number;
+  total_rows: number;
+  total_pages: number;
+  users: UserPublicResponse[];
+};

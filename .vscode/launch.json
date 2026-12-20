@@ -4,12 +4,16 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch Backend (debug)",
+      "name": "Launch Backend (debug - dev tag)",
       "type": "go",
       "request": "launch",
       "mode": "debug",
       "program": "${workspaceFolder}/backend/cmd/server",
-      "cwd": "${workspaceFolder}/backend"
+      "cwd": "${workspaceFolder}/backend",
+      "buildFlags": ["-tags", "dev"],
+      "env": {
+        "EXPOSE_REGISTRATION_TOKEN": "true"
+      }
     },
     {
       "name": "Attach Backend",

@@ -1,5 +1,7 @@
 # Icons
 
+See also : https://emojidb.org/visual-studio-code-emojis
+
 🎼 SkoreFlow
 📦 SkoreFlow (Root)
 🐹 Backend (Go)
@@ -36,3 +38,5 @@
 🩺 Tools
 🪲
 🐞
+💀📈
+🪈

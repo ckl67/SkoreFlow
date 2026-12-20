@@ -2,12 +2,14 @@
 package services
 
 import (
+	"backend/assets"
 	"backend/infrastructure/config"
 	"backend/infrastructure/logger"
 	"backend/internal/apperrors"
 	"backend/internal/forms"
 	"backend/internal/models"
 	"backend/pkg/format"
+	"backend/pkg/storagepath"
 	"strings"
 
 	"gorm.io/gorm"
@@ -15,13 +17,15 @@ import (
 
 // OrchestraService handles orchestra-related business logic and orchestration.
 type OrchestraService struct {
-	db *gorm.DB
+	db    *gorm.DB
+	paths *storagepath.Paths
 }
 
 // NewOrchestraService creates a new instance of OrchestraService.
-func NewOrchestraService(db *gorm.DB) *OrchestraService {
+func NewOrchestraService(db *gorm.DB, paths *storagepath.Paths) *OrchestraService {
 	return &OrchestraService{
-		db: db,
+		db:    db,
+		paths: paths,
 	}
 }
 
@@ -271,4 +275,47 @@ func (s *OrchestraService) GetOrchestraMembersPage(userID uint32, isDemo bool, f
 	}
 
 	return result, err
+}
+
+// Conductor (orchestraID) or Admin recovers the Avatar file of a user (userID)
+// c.File("/storage/users/user-42.png")
+func (s *OrchestraService) MemberAvatarFile(userID uint32, orchestraID uint32, memberID uint32, isDemo bool) (string, error) {
+	var user models.User
+	var orchestra models.Orchestra
+	var member models.User
+
+	if err := user.FindByID(s.db, userID); err != nil {
+		return "", apperrors.ErrUserNotFound
+	}
+
+	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+		return "", apperrors.ErrOrchestraNotFound
+	}
+
+	if err := member.FindByID(s.db, memberID); err != nil {
+		return "", apperrors.ErrUserNotFound
+	}
+
+	if user.Role != config.RoleAdmin && orchestra.ConductorID != userID {
+		return "", apperrors.ErrUserMustBeConductor
+	}
+
+	// check that memberID is indeed a member of orchestraID (and handle isDemo if necessary)
+	count, err := orchestra.FindMemberByID(s.db, memberID)
+	if err != nil {
+		logger.Orchestra.Error("(MemberAvatarFile) failed to check memberID: %d", memberID)
+		return "", err
+	}
+	if count == 0 {
+		logger.Orchestra.Error("(MemberAvatarFile) failed to check memberID=%d orchestraID=%d: %v", memberID, orchestraID, err)
+		return "", apperrors.ErrUserNotFound
+	}
+
+	if asset, ok := assets.GetDefaultAvatar(member.Avatar); ok {
+		logger.User.Debug("(MemberAvatarFile) member.Avatar %s asset=%s", member.Avatar, asset)
+		return s.paths.ResolveAssetRoot(asset), nil
+	}
+
+	logger.User.Debug("(MemberAvatarFile) Avatar=%s", member.Avatar)
+	return s.paths.ResolveDataRoot(member.Avatar), nil
 }
