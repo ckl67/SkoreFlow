@@ -256,7 +256,7 @@ func (s *SeederService) SeederOrchestratorAddMember(uid uint32, orchestraID uint
 
 	// 3. Load orchestra and verify conductor ownership
 	orchestra := models.Orchestra{}
-	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+	if err := orchestra.FindByID(s.db, orchestraID, false); err != nil {
 		return apperrors.ErrOrchestraNotFound
 	}
 	if orchestra.ConductorID != uid {

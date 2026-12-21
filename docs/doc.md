@@ -104,8 +104,8 @@ Whether you're new to SkoreFlow or an experienced developer, this documentation 
 
 ### End to End Test Guides
 
-- [Manual Testing](./test-e2e/manual.md)
-- [Vitest](./test-e2e/vitest.md)
+- [Manual Testing](../testmanual/Readme.md)
+- [Vitest](../testauto/Readme.md)
 
 ### Shared
 

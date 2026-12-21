@@ -1,3 +1,4 @@
+import { OrchestraPublicResponse } from './orchestra';
 export type UserPublicResponse = {
   id: number;
   username: string;
@@ -55,4 +56,21 @@ export type GetUsersPageResponse = {
   total_rows: number;
   total_pages: number;
   users: UserPublicResponse[];
+};
+
+export type GetUserOrchestrasPageRequest = {
+  page?: number;
+  limit?: number;
+  sort?: string;
+  searchMode?: string;
+  name?: string;
+};
+
+export type GetUserOrchestrasPageResponse = {
+  message: string;
+  page: number;
+  limit: number;
+  total_rows: number;
+  total_pages: number;
+  orchestras: OrchestraPublicResponse[];
 };

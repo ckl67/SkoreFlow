@@ -10,6 +10,7 @@ import (
 	"backend/internal/models"
 	"backend/pkg/format"
 	"backend/pkg/storagepath"
+	"errors"
 	"strings"
 
 	"gorm.io/gorm"
@@ -109,7 +110,7 @@ func (s *OrchestraService) AddMember(
 
 	// 3. Load orchestra and verify conductor ownership
 	orchestra := models.Orchestra{}
-	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+	if err := orchestra.FindByID(s.db, orchestraID, false); err != nil {
 		return nil, false, apperrors.ErrOrchestraNotFound
 	}
 	if orchestra.ConductorID != uid {
@@ -249,7 +250,7 @@ func (s *OrchestraService) GetOrchestraMembersPage(userID uint32, isDemo bool, f
 	// checks that the conductor checks only his orchestras
 	orchestra := models.Orchestra{}
 	if user.Role != config.RoleAdmin {
-		if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+		if err := orchestra.FindByID(s.db, orchestraID, false); err != nil {
 			return nil, apperrors.ErrOrchestraNotFound
 		}
 		if orchestra.ConductorID != userID {
@@ -288,7 +289,7 @@ func (s *OrchestraService) MemberAvatarFile(userID uint32, orchestraID uint32, m
 		return "", apperrors.ErrUserNotFound
 	}
 
-	if err := orchestra.FindByID(s.db, orchestraID); err != nil {
+	if err := orchestra.FindByID(s.db, orchestraID, false); err != nil {
 		return "", apperrors.ErrOrchestraNotFound
 	}
 
@@ -318,4 +319,21 @@ func (s *OrchestraService) MemberAvatarFile(userID uint32, orchestraID uint32, m
 
 	logger.User.Debug("(MemberAvatarFile) Avatar=%s", member.Avatar)
 	return s.paths.ResolveDataRoot(member.Avatar), nil
+}
+
+// GetOrchestra
+// Retrieves a orchestra by its ID.
+// No authorization required (public access).
+func (s *OrchestraService) GetOrchestra(OrchestraID uint32, isDemo bool) (*models.Orchestra, error) {
+	var orchestra models.Orchestra // or orchestra := models.Orchestra{}
+	// `orchestra` is an addressable value (struct): Go rewrites the call as (&orchestra).FindByID()
+	err := orchestra.FindByID(s.db, OrchestraID, isDemo)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, apperrors.ErrOrchestraNotFound
+		}
+		return nil, err
+	}
+
+	return &orchestra, nil
 }

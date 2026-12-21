@@ -118,8 +118,16 @@ func (o *Orchestra) FindByIDWithDetails(db *gorm.DB, id uint32) error {
 }
 
 // FindByID
-func (o *Orchestra) FindByID(db *gorm.DB, id uint32) error {
-	return db.First(o, id).Error
+func (o *Orchestra) FindByID(db *gorm.DB, id uint32, isDemo bool) error {
+	// Base query
+	query := db.Model(&Orchestra{})
+
+	// If we are in demo mode, we hide the non demo elements
+	if isDemo {
+		query = query.Where("is_demo = ?", true)
+	}
+
+	return query.First(o, id).Error
 }
 
 // AddMember adds a user to the orchestra's members via orchestra_members.

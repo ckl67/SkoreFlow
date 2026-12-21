@@ -28,6 +28,11 @@ type GetOrchestrasPageResponse struct {
 	Orchestras []OrchestraPublicResponse `json:"orchestras"`
 }
 
+type GetOrchestraResponse struct {
+	Message   string                  `json:"message"`
+	Orchestra OrchestraPublicResponse `json:"orchestra"`
+}
+
 // --------------------------------------------------------------------------
 // Function
 // --------------------------------------------------------------------------

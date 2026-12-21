@@ -4,9 +4,13 @@ import OrchestraMembers from './OrchestraMembers';
 
 type Props = {
   orchestra: OrchestraPublicResponse;
+  showButtonShowMember?: boolean;
 };
 
-export default function OrchestraItem({ orchestra }: Props) {
+export default function OrchestraItem({
+  orchestra,
+  showButtonShowMember = true,
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -19,17 +23,19 @@ export default function OrchestraItem({ orchestra }: Props) {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          className={`shrink-0 cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-            isOpen
-              ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              : 'bg-indigo-600 text-white hover:bg-indigo-700'
-          }`}
-        >
-          {isOpen ? 'Hide members' : 'Show members'}
-        </button>
+        {showButtonShowMember && (
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className={`shrink-0 cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              isOpen
+                ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                : 'bg-indigo-600 text-white hover:bg-indigo-700'
+            }`}
+          >
+            {isOpen ? 'Hide members' : 'Show members'}
+          </button>
+        )}
       </div>
 
       {/* List of members (displayed only if open) */}

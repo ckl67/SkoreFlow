@@ -230,7 +230,8 @@ func (ctrl *OrchestraController) GetOrchestrasPage(c *gin.Context) {
 
 // GetDemoOrchestrasPage fetches a paginated list of orchestras with optional search filters
 func (ctrl *OrchestraController) GetDemoOrchestrasPage(c *gin.Context) {
-	uid := config.IDConductorDemo
+	//uid := config.IDConductorDemo
+	uid := config.IDUserDemo
 	isDemo := true
 
 	// Be care Gin does not check that the parameters received in the URL correspond
@@ -419,4 +420,34 @@ func (ctrl *OrchestraController) GetOrchestraMembersAvatar(c *gin.Context) {
 	}
 
 	c.File(file)
+}
+
+// GetOrchestra retrieves detailed information for a single orchestra
+func (ctrl *OrchestraController) GetOrchestra(c *gin.Context) {
+
+	idParam := c.Param("id")
+	orchestrasID, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrOrchestraInvalidID)
+		return
+	}
+
+	orchestra, err := ctrl.service.GetOrchestra(uint32(orchestrasID), false)
+	if err != nil {
+		switch err {
+		case apperrors.ErrOrchestraNotFound:
+			responses.FAIL(c, http.StatusNotFound, err)
+		default:
+			responses.FAIL(c, http.StatusInternalServerError, err)
+		}
+		return
+	}
+
+	response := dto.GetOrchestraResponse{
+		Message:   "Orchestra retrieved successfully",
+		Orchestra: dto.ToOrchestraPublicResponse(orchestra),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
 }
