@@ -22,7 +22,7 @@ BUILD_DATE=$(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS=-ldflags="-X main.Version=$(VERSION) -X main.Commit=$(COMMIT) -X main.BuildDate=$(BUILD_DATE)"
 
 # Makefile Rules
-.PHONY: all version debug air air-dev run run-autotest build cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
+.PHONY: all version debug air air-dev run run-autotest build build-dev cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
 
 ## all: Clean, organize modules, and compile
 all: tidy build
@@ -54,6 +54,10 @@ run:
 build:
 	@echo "==> Compiling binary (Version: $(VERSION))..."
 	CGO_ENABLED=0 $(GO) build $(LDFLAGS) -o build/$(BINARY_NAME) $(MAIN_FILE)
+
+build-dev:
+	@echo "==> Compiling binary (Version: $(VERSION))..."
+	CGO_ENABLED=0 $(GO) build -tags dev $(LDFLAGS) -o build/$(BINARY_NAME) $(MAIN_FILE)
 
 run-autotest:
 	@echo "==> Running TEST - (TEST = TRUE Send Registration Token) (SMTP = FALSE) environment (Version: $(VERSION))...."

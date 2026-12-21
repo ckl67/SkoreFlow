@@ -54,7 +54,12 @@ echo "------------------------------------------"
 
 cd ../../backend
 
-make build
+#make build
+
+# Thanks to instance : go:build dev
+#  config/constants_dev.go file will only be consider
+# thanks to -tags dev
+make build-dev
 
 ####################################################
 # Frontend
