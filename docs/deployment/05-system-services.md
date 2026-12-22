@@ -26,35 +26,8 @@ Create the backend service definition.
 
 ```bash
 sudo nano /etc/systemd/system/skoreflow-backend.service
+# see local file .vps-scripts/system-services/
 ```
-
-Contents:
-
-```ini
-[Unit]
-Description=SkoreFlow Backend
-After=network.target
-
-[Service]
-Type=simple
-
-User=skoreflow
-Group=skoreflow
-
-WorkingDirectory=/opt/skoreflow/backend
-
-ExecStart=/opt/skoreflow/backend/bin/server
-
-Restart=always
-RestartSec=5
-
-Environment=APP_ENV=production
-
-[Install]
-WantedBy=multi-user.target
-```
-
----
 
 ## Step 2 — Thumbnail service
 
@@ -62,32 +35,7 @@ Create the thumbnail service definition.
 
 ```bash
 sudo nano /etc/systemd/system/skoreflow-thumbnail.service
-```
-
-Contents:
-
-```ini
-[Unit]
-Description=SkoreFlow Thumbnail Service
-After=network.target
-
-[Service]
-Type=simple
-
-User=skoreflow
-Group=skoreflow
-
-WorkingDirectory=/opt/skoreflow/microservices/thumbnail
-
-ExecStart=/usr/bin/make run
-
-Restart=always
-RestartSec=5
-
-Environment="PATH=/opt/skoreflow/microservices/thumbnail/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
-
-[Install]
-WantedBy=multi-user.target
+# see local file .vps-scripts/system-services/
 ```
 
 ---

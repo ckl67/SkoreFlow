@@ -38,7 +38,10 @@ app = Flask(__name__)
 # CONFIG (environment variables)
 # ------------------------------------------------------------
 MS_PORT = int(os.getenv("PORT", "5001"))
-MS_NAME = "Thumbnail Service"
+
+# ------------------------------------------------------------
+
+MS_Name = "Thumbnail Service"
 
 # ------------------------------------------------------------
 # STARTUP LOGGING
@@ -49,7 +52,7 @@ MS_NAME = "Thumbnail Service"
 configure("INFO")
 
 logger.info("-------------------------------------------------------------------------")
-logger.info("%s started", MS_NAME)
+logger.info("%s started", MS_Name)
 logger.info("-------------------------------------------------------------------------")
 logger.info(" version     : %s", __version__)
 logger.info(" commit      : %s", __commit__)
@@ -241,7 +244,7 @@ def create_thumbnail():
 if __name__ == "__main__":
     logger.info(
         "Starting %s on port %d (service based on pdftoppm - PDF2Image conversion: %s)",
-        MS_NAME,
+        MS_Name,
         MS_PORT,
         shutil.which("pdftoppm"),
     )

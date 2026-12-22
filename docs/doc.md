@@ -92,6 +92,7 @@ Whether you're new to SkoreFlow or an experienced developer, this documentation 
 ### Frontend Guides
 
 - [React Installation](./frontend/react-install.md)
+- [Nginx and Vite](./frontend/vite-nginx.md)
 - [Deployment Guide](./frontend/deployment-guide.md)
 - [React Javascript Pdf.js most important rules](./frontend/most-important-rules.md.md)
 - [Frontend Handbook](./frontend/frontend-handbook.md)

@@ -4,11 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "--FRONTEND BUILD (Mandatory render.com npm)--": "",
     "dev": "vite",
-    "build": "vite build",
-    "build-vm": "vite build --mode vm.dev",
-    "run": "vite preview"
+    "build": "bash -c 'set -a; eval \"$(npm -s run version:env)\"; set +a; exec vite build'",
+    "build-vm": "bash -c 'set -a; eval \"$(npm -s run version:env)\"; set +a; exec vite build --mode vm.dev'",
+    "serve": "bash -c 'set -a; eval \"$(npm -s run version:env)\"; set +a; exec vite --host 0.0.0.0'",
+    "serve:vm": "bash -c 'set -a; eval \"$(npm -s run version:env)\"; set +a; exec vite --mode vm.dev --host 0.0.0.0'",
+    "preview": "npm run build && exec vite preview --host 0.0.0.0",
+    "preview:vm": "npm run build-vm && exec vite preview --host 0.0.0.0",
+    "version:env": "bash -c 'RAW=$(git describe --tags --match \"frontend/*\" --always 2>/dev/null || echo dev); VER=${RAW#frontend/}; COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown); DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ); printf \"VITE_APP_VERSION=%q\nVITE_APP_COMMIT=%q\nVITE_APP_BUILD_DATE=%q\n\" \"$VER\" \"$COMMIT\" \"$DATE\"'"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",

@@ -147,9 +147,11 @@ func Start(version string) {
 		}
 	}
 
-	// ----------------------------- TEST  ----------------------------
+	// ----------------------------------------------------------------
+	// ------------------------ SEED DATA  ----------------------------
+	// ----------------------------------------------------------------
 
-	if config.Config().DevMode.SeedData {
+	if (config.Config().AppEnv == "development") && (config.Config().DevMode.SeedData) {
 		// Users
 		// Files stored in ../testauto/backend/resources/users/
 

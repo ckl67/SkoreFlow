@@ -1,0 +1,19 @@
+[Unit]
+Description=SkoreFlow Backend
+After=network.target
+
+[Service]
+Type=simple
+
+User=skoreflow
+Group=skoreflow
+
+WorkingDirectory=/opt/skoreflow/backend
+
+ExecStart=/opt/skoreflow/backend/build/sf-backend
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

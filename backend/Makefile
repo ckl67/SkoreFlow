@@ -6,8 +6,7 @@ DLV_OPTION= \
     --headless \
     --listen=:2345 \
     --api-version=2 \
-    --accept-multiclient \
-		--build-flags="-tags dev"
+    --accept-multiclient
 DLV_OUTPUT := --output=./tmp/delve/sf-backend-debug
 
 ## According to standard practice in Go, you need to run the package and not ./cmd/server/main.go
@@ -22,7 +21,7 @@ BUILD_DATE=$(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS=-ldflags="-X main.Version=$(VERSION) -X main.Commit=$(COMMIT) -X main.BuildDate=$(BUILD_DATE)"
 
 # Makefile Rules
-.PHONY: all version debug air air-dev run run-autotest build build-dev cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
+.PHONY: all version debug air air-dev run run-autotest build cleandb-storage tidy clean-build reset debug-test debug-dev doc seed-1000-composers seed-ovh help
 
 ## all: Clean, organize modules, and compile
 all: tidy build
@@ -38,26 +37,27 @@ debug:
 
 air:
 	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
-	BUILD_TAGS="" air
+	air
 
-# '-tags dev' will include all go packages files starting with //go:build dev
 air-dev:
 	@echo "==> Running Hot Reload (air) main.go (Version: $(VERSION))..."
 	EXPOSE_REGISTRATION_TOKEN=true \
-	BUILD_TAGS="-tags dev" air
+	air
 
 run:
 	@echo "==> Running main.go (Version: $(VERSION))..."
 	$(GO) run $(LDFLAGS) $(MAIN_FILE)
 
+## run-preview: Run backend configured for frontend vite preview (:4173)
+run-preview: build
+	@echo "==> Compiling binary (Version: $(VERSION))..."
+	@echo " MANDATORY TO RUN FRONTEND WITH vite preview (:4173)"
+	FRONTEND_ORIGIN=http://192.168.1.249:4173 ./build/$(BINARY_NAME)
+
 ## build: Compile the project with version injection
 build:
 	@echo "==> Compiling binary (Version: $(VERSION))..."
 	CGO_ENABLED=0 $(GO) build $(LDFLAGS) -o build/$(BINARY_NAME) $(MAIN_FILE)
-
-build-dev:
-	@echo "==> Compiling binary (Version: $(VERSION))..."
-	CGO_ENABLED=0 $(GO) build -tags dev $(LDFLAGS) -o build/$(BINARY_NAME) $(MAIN_FILE)
 
 run-autotest:
 	@echo "==> Running TEST - (TEST = TRUE Send Registration Token) (SMTP = FALSE) environment (Version: $(VERSION))...."
@@ -66,8 +66,7 @@ run-autotest:
 	EXPOSE_REGISTRATION_TOKEN=true \
 	SMTP_ENABLED=false \
 	PROTECTION_LEVEL=none \
-	BUILD_TAGS="-tags dev" \
-	$(GO) run -tags dev $(LDFLAGS) $(MAIN_FILE)
+	$(GO) run $(LDFLAGS) $(MAIN_FILE)
 	@echo "==> Running TEST environment (Version: $(VERSION))...."
 
 cleandb-storage:

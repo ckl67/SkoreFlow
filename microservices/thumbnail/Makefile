@@ -8,7 +8,6 @@
 # 	The `my_app` package is now recognized directly within the venv.
 # =========================================================
 
-
 VENV = ./venv
 PYTHON = $(VENV)/bin/python
 PIP = $(VENV)/bin/pip
@@ -18,16 +17,29 @@ APP = my_app.app:app
 HOST = 0.0.0.0
 PORT = 5001
 
+.PHONY: gen-version buil-version run run-debug run-prod run-flask test install install-dev reinstall help stop kill
+
+# ---------------------------------------------------------
 # Versioning metadata (Git)
+# Version is derived from module-specific Git tags:
+#   git tag microservices/thumbnail/v1.0.0
+#   git tag microservices/thumbnail/v1.0.1
+# Note: COMMIT reflects the current HEAD whenever gen-version runs,
+# so it matches the deployed repo state across modules.
+# Version generated : v1.0.1 (=tag) -35-g9797ddb (9797ddb) (=commit)
+# ---------------------------------------------------------
 RAW_VERSION := $(shell git describe --tags --match "microservices/thumbnail/*" --always 2>/dev/null || echo "dev")
 VERSION     := $(subst microservices/thumbnail/,,$(RAW_VERSION))
 COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
-.PHONY: gen-version run run-debug run-prod run-flask test install install-dev reinstall help stop kill
-
 # ---------------------------------------------------------
 # VERSION GENERATION
+# Generates src/my_app/_version.py with the module's
+# version, Git commit, and build timestamp.
+# Safe to run on every deploy: VERSION
+# Only changes when
+# --> a new microservices/thumbnail/* tag is created.
 # ---------------------------------------------------------
 
 gen-version:
@@ -42,7 +54,6 @@ gen-version:
 # ---------------------------------------------------------
 
 run: gen-version
-	MS_NAME=ThumbnailService \
 	$(GUNICORN) $(APP) --bind $(HOST):$(PORT)
 
 # ---------------------------------------------------------
@@ -58,7 +69,6 @@ run: gen-version
 # ---------------------------------------------------------
 
 run-debug: gen-version
-	MS_NAME=ThumbnailService \
 	$(GUNICORN) $(APP) \
 	--bind $(HOST):$(PORT) \
 	--log-level debug \
@@ -71,7 +81,6 @@ run-debug: gen-version
 # ---------------------------------------------------------
 
 run-prod: gen-version
-	MS_NAME=ThumbnailService \
 	$(GUNICORN) $(APP) \
 	--bind $(HOST):$(PORT) \
 	--log-level warning \
@@ -83,7 +92,6 @@ run-prod: gen-version
 # ---------------------------------------------------------
 
 run-flask: gen-version
-	MS_NAME=ThumbnailService \
 	$(PYTHON) -m my_app.app
 
 # ---------------------------------------------------------
@@ -91,7 +99,6 @@ run-flask: gen-version
 # ---------------------------------------------------------
 
 test: gen-version
-	MS_NAME=ThumbnailService \
 	$(VENV)/bin/pytest tests/
 
 # ---------------------------------------------------------
@@ -135,18 +142,18 @@ kill:
 # ---------------------------------------------------------
 
 help:
-	@echo "Available commands:"
-	@echo "  make run         -> Run in production via Gunicorn"
-	@echo "  make run-debug   -> Run in development with debug logs and auto-reload"
-	@echo "  make run-prod    -> Run with stripped-down logs"
-	@echo "  make run-flask   -> Run via the Flask dev server"
-	@echo "  make test        -> Run the test suite (pytest)"
-	@echo "  make gen-version -> Regenerate the _version.py file"
-	@echo "  make install     -> Install production dependencies"
-	@echo "  make install-dev -> Install production and development dependencies"
-	@echo "  make reinstall   -> Rebuild the venv from scratch"
-	@echo "  make stop 				-> Free Port 5001 "
-	@echo "  make kill 				-> Free Port 5001 "
+	@echo "Available commands: (Version is relative to tag which is kept constant even if commit progress)"
+	@echo "  make run         	-> Run in production via Gunicorn"
+	@echo "  make run-debug   	-> Run in development with debug logs and auto-reload"
+	@echo "  make run-prod    	-> Run with stripped-down logs"
+	@echo "  make run-flask   	-> Run via the Flask dev server"
+	@echo "  make test        	-> Run the test suite (pytest)"
+	@echo "  make gen-version 	-> Regenerate the _version.py file"
+	@echo "  make install     	-> Install production dependencies"
+	@echo "  make install-dev 	-> Install production and development dependencies"
+	@echo "  make reinstall   	-> Rebuild the venv from scratch"
+	@echo "  make stop 					-> Free Port 5001 "
+	@echo "  make kill 					-> Free Port 5001 "
 
 
 

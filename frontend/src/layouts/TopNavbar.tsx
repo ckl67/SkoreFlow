@@ -3,8 +3,8 @@ import { useAuth } from '../hooks/auth/useAuth';
 import AvatarMenu from './AvatarMenu';
 import { User } from 'lucide-react';
 import { PanelLeftOpen } from 'lucide-react';
-import { VERSION } from '../config/ui';
 import { useTranslation } from 'react-i18next';
+import { APP_VERSION, APP_COMMIT, APP_BUILD_DATE } from '../config/version';
 
 type TopNavbarProps = {
   isOpen: boolean;
@@ -36,7 +36,10 @@ export default function TopNavbar({ isOpen, setIsOpen }: TopNavbarProps) {
             className="h-8 w-auto cursor-pointer"
           />
         </Link>
-        <i className="text-xs text-gray-400"> - {VERSION} </i>
+        <i className="text-xs text-gray-400">
+          {' '}
+          - Demo Version :{APP_VERSION} {'  --  '} Date {APP_BUILD_DATE}
+        </i>
       </div>
 
       {/* Right-hand group: Auth / Avatar */}
