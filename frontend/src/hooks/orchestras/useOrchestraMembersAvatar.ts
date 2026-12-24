@@ -26,6 +26,10 @@ export function useOrchestraMemberAvatar(
     (async () => {
       try {
         const blob = await getOrchestrasMembersAvatar(orchestraId, memberId);
+        logger.debug(
+          'orchestra',
+          `(useOrchestraMemberAvatar) getOrchestrasMembersAvatar( ${orchestraId}, ${memberId}) `
+        );
         if (cancelled) return;
         objectURL = URL.createObjectURL(blob);
         setURL(objectURL);

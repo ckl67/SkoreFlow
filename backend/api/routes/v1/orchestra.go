@@ -32,7 +32,10 @@ func RegisterOrchestraRoutes(rg *gin.RouterGroup, orchestraCtrl *controllers.Orc
 
 		orchestraGroup.GET("/orchestras/members", orchestraCtrl.GetOrchestraMembersPage)
 
+		orchestraGroup.GET("/orchestras/:id/conductor", orchestraCtrl.GetOrchestraConductor)
+
 		orchestraGroup.GET("/orchestras/:id/members/:member_id/avatar", orchestraCtrl.GetOrchestraMembersAvatar)
+		orchestraGroup.GET("/orchestras/:id/conductor/avatar", orchestraCtrl.GetOrchestraConductorsAvatar)
 
 		// -----------------------------------------------------
 	}

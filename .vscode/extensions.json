@@ -16,7 +16,8 @@
     // ⚛️ FRONTEND (React)
     // =========================================================
 
-    "dsznajder.es7-react-js-snippets",
+    // "dsznajder.es7-react-js-snippets",  --> Deprecated
+    "r5n.es-js-snippets",
 
     // =========================================================
     // 🤖 CSS
@@ -69,7 +70,7 @@
     // 🔧 OTHERS TOOLS
     // =========================================================
     "tamasfe.even-better-toml",
-
+    "hangxingliu.vscode-systemd-support",
     // =========================================================
     // 🔧 SQLITEVIEWER
     // =========================================================

@@ -6,6 +6,8 @@ export type UserPublicResponse = {
   avatar: string;
   role: number;
   isVerified: boolean;
+  canBeConductor: boolean;
+  preferences: string;
 };
 
 // -------------------

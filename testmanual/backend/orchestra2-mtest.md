@@ -100,3 +100,48 @@ curl -s -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/members?orch
 
 
 ```
+
+## Fetches the avatar
+
+### User perspective
+
+```bash
+curl -s -G "http://localhost:8080/api/${API_VERSION}/me/orchestras" \
+-H "Authorization: Bearer $TOKEN_FLUTE" \
+--data-urlencode "page=1" \
+--data-urlencode "limit=20"  | jq
+
+#Return Flute participates in orchestra :
+# - 4 : Hard Rock Band : The ThunderSplash
+# - 3 : Jazz Band Budapest
+# - 2 : Phylarmony of Prague
+
+
+curl -sS -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/3/conductor" \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: application/json" | jq
+
+# Return the conductor profile for Orchestra 3= Jazz Band Budapest :
+
+curl -i -sS \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: image/*,application/octet-stream" \
+  "http://localhost:8080/api/${API_VERSION}/orchestras/3/conductor/avatar"
+
+# Return the file
+
+```
+
+## Demo
+
+```bash
+
+
+curl -sS -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/3/conductor" \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: application/json" | jq
+
+curl -s -X GET "http://localhost:8080/api/${API_VERSION}/demo/orchestras/1/conductor" \
+  -H "Accept: application/json" | jq
+
+```

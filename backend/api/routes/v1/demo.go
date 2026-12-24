@@ -24,6 +24,8 @@ func RegisterDemoRoutes(rg *gin.RouterGroup, userCtrl *controllers.UserControlle
 		// Orchestra
 		demoGroup.GET("/orchestras", orchestraCtrl.GetDemoOrchestrasPage)
 		demoGroup.GET("/me/orchestras", userCtrl.GetDemoUserOrchestrasPage)
+		demoGroup.GET("/orchestras/:id/conductor", orchestraCtrl.GetDemoOrchestraConductor)
+		demoGroup.GET("/orchestras/:id/conductor/avatar", orchestraCtrl.GetDemoOrchestraConductorsAvatar)
 
 		// Scores
 		demoGroup.GET("/scores", scoreCtrl.GetDemoScoresPage) // vitest

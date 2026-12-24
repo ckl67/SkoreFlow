@@ -3,7 +3,7 @@ import { getOrchestraMembersPage } from '../../services/orchestras/orchestrasSer
 import { UserPublicResponse } from '../../../../shared/types/user';
 import { logger } from '../../../logger/logger';
 
-type UseGetUsersPageResponse = {
+type UseOrchestraMembersReturn = {
   members: UserPublicResponse[] | undefined;
   totalPages: number;
   loading: boolean;
@@ -16,7 +16,7 @@ type UseGetUsersPageResponse = {
  * @param sort : Sort order
  * @param orchestra_id : The orchestra id
  * @param member_id : Optional member id filter
- * @returns : UseGetUsersPageResponse
+ * @returns : UseOrchestraMembersReturn
  */
 export function useOrchestraMembers(
   page: number = 1,
@@ -24,7 +24,7 @@ export function useOrchestraMembers(
   sort?: string,
   orchestra_id?: number,
   member_id?: number
-): UseGetUsersPageResponse {
+): UseOrchestraMembersReturn {
   const [members, setMembers] = useState<UserPublicResponse[] | undefined>(
     undefined
   );

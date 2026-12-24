@@ -4,7 +4,10 @@ import {
   GetOrchestraMembersPageRequest,
 } from '../../../../shared/types/orchestra';
 
-import { GetUsersPageResponse } from '../../../../shared/types/user';
+import {
+  GetUsersPageResponse,
+  ProfileUserResponse,
+} from '../../../../shared/types/user';
 
 import {
   CreateOrchestraRequest,
@@ -116,5 +119,27 @@ export function getOrchestraMembersPage({
   return apiRequest<GetUsersPageResponse>(
     'GET',
     `/demo/orchestras/members?${params.toString()}`
+  );
+}
+
+/**
+ * Fetches the conductor of the given orchestra.
+ * Uses the authenticated endpoint when a token is present, otherwise falls back to the demo route.
+ *
+ * @param id - Orchestra identifier.
+ */
+export function getOrchestraConductor(id: number) {
+  const token = localStorage.getItem('token');
+
+  if (token) {
+    return apiRequest<ProfileUserResponse>(
+      'GET',
+      `/orchestras/${id}/conductor`
+    );
+  }
+
+  return apiRequest<ProfileUserResponse>(
+    'GET',
+    `/demo/orchestras/${id}/conductor`
   );
 }

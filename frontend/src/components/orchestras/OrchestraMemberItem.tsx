@@ -7,7 +7,7 @@ type Props = {
   showButtonShowMember?: boolean;
 };
 
-export default function OrchestraItem({
+export default function OrchestraMemberItem({
   orchestra,
   showButtonShowMember = true,
 }: Props) {

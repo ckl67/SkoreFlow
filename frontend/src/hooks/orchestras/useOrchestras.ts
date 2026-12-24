@@ -17,6 +17,7 @@ import { OrchestraPublicResponse } from '../../../../shared/types/orchestra';
 
 type UseOrchestrasReturn = {
   orchestras: OrchestraPublicResponse[] | undefined;
+  isLoading: boolean;
   totalPages: number;
 };
 
@@ -27,6 +28,7 @@ type UseOrchestrasReturn = {
  * @returns : UseOrchestrasReturn
  */
 export function useOrchestras(
+  enabled: boolean = true,
   page: number = 1,
   sort?: string,
   name?: string,
@@ -34,9 +36,18 @@ export function useOrchestras(
 ): UseOrchestrasReturn {
   const [orchestras, setOrchestras] = useState<OrchestraPublicResponse[]>([]);
   const [totalPages, setTotalPages] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
     async function loadOrchestras() {
+      setIsLoading(true);
       try {
         logger.debug(
           'orchestra',
@@ -44,13 +55,15 @@ export function useOrchestras(
         );
         const res = await getOrchestrasPage({ page, name, member_id, sort });
 
-        // If total_rows is 0, an empty slice is forced to prevent inconsistencies in the back end
-        if (res.total_rows === 0) {
-          setOrchestras([]);
-          setTotalPages(0);
-        } else {
-          setOrchestras(res.orchestras ?? []);
-          setTotalPages(res.total_pages);
+        if (!cancelled) {
+          // If total_rows is 0, an empty slice is forced to prevent inconsistencies in the back end
+          if (res.total_rows === 0) {
+            setOrchestras([]);
+            setTotalPages(0);
+          } else {
+            setOrchestras(res.orchestras ?? []);
+            setTotalPages(res.total_pages);
+          }
         }
 
         logger.debug(
@@ -61,14 +74,23 @@ export function useOrchestras(
         );
       } catch (error) {
         logger.error('orchestra', 'Failed loading orchestras', error);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
 
     loadOrchestras();
-  }, [page, sort, name, member_id]);
-  // The [] symbol means ‘once only during the mounting'.
+
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, page, sort, name, member_id]);
+
   return {
     orchestras,
+    isLoading,
     totalPages,
   };
 }

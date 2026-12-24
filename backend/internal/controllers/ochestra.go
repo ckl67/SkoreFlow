@@ -141,7 +141,17 @@ func (ctrl *OrchestraController) AddMember(c *gin.Context) {
 	responses.SUCCESS(c, http.StatusOK, response)
 }
 
-// GetOrchestrasPage fetches a paginated list of orchestras with optional search filters
+// GetOrchestrasPage returns the orchestras for conductor (user)
+// with optional pagination and "orchestra name" (name)
+// and "member_id" filtering.
+//
+// A conductor can be of charge of several orchestras
+//   - name : allows to filter on an orchestra name
+//   - member_id : allows to know if member_id belong to one of its orchestra
+//
+// For example will return that member_id=14 belong to conductor orchestra :
+//   - Hard Rock Band The ThunderSplash
+//   - Jazz Band Budapest
 func (ctrl *OrchestraController) GetOrchestrasPage(c *gin.Context) {
 	uid := c.GetUint32("user_id")
 
@@ -178,7 +188,16 @@ func (ctrl *OrchestraController) GetOrchestrasPage(c *gin.Context) {
 
 	pagination, err := ctrl.service.GetOrchestrasPage(uid, isDemo, form)
 	if err != nil {
-		responses.FAIL(c, http.StatusInternalServerError, err)
+		switch err {
+		case apperrors.ErrOrchestraNotFound, apperrors.ErrUserNotFound:
+			responses.FAIL(c, http.StatusNotFound, err)
+		case apperrors.ErrUserMustBeConductor, apperrors.ErrAccessForbidden:
+			responses.FAIL(c, http.StatusForbidden, err)
+		case apperrors.ErrOrchestraInvalidID, apperrors.ErrInvalidRequest:
+			responses.FAIL(c, http.StatusBadRequest, err)
+		default:
+			responses.FAIL(c, http.StatusInternalServerError, err)
+		}
 		return
 	}
 
@@ -315,7 +334,11 @@ func (ctrl *OrchestraController) GetDemoOrchestrasPage(c *gin.Context) {
 
 }
 
-// GetOrchestraMembersPage fetches a paginated list of orchestras with optional search filters
+// GetOrchestraMembersPage fetches a paginated list of
+// Members for an orchestras with optional search filters
+// Example : for logged conductor1, will fetches
+// List of members for Conductor1
+// orchestra_id, member_id
 func (ctrl *OrchestraController) GetOrchestraMembersPage(c *gin.Context) {
 	uid := c.GetUint32("user_id")
 	isDemo := false
@@ -384,6 +407,10 @@ func (ctrl *OrchestraController) GetOrchestraMembersPage(c *gin.Context) {
 
 }
 
+// GetOrchestraMembersAvatar :
+// Fetches for the logged conductor, the Avatar's (blob) file
+// of one of its member : referencing by member_id
+// member_id must belong to the orchestra of the conductor
 func (ctrl *OrchestraController) GetOrchestraMembersAvatar(c *gin.Context) {
 	// For the same route we can have different Avatar
 	// This is the reason that we have to avoid to store the picture in the cache !
@@ -422,7 +449,11 @@ func (ctrl *OrchestraController) GetOrchestraMembersAvatar(c *gin.Context) {
 	c.File(file)
 }
 
-// GetOrchestra retrieves detailed information for a single orchestra
+// GetOrchestra returns for conductor,
+// only one orchestra based on the orchestra's id (/:id)
+//
+// For example : for the logged conductor, will return orchestra :
+//   - Jazz Band Budapest
 func (ctrl *OrchestraController) GetOrchestra(c *gin.Context) {
 
 	idParam := c.Param("id")
@@ -450,4 +481,111 @@ func (ctrl *OrchestraController) GetOrchestra(c *gin.Context) {
 
 	responses.SUCCESS(c, http.StatusOK, response)
 
+}
+
+// GetOrchestraConductor returns for any user (logged) belonging to orchestra's id (/:id)
+// the conductor (user) profile information
+func (ctrl *OrchestraController) GetOrchestraConductor(c *gin.Context) {
+	uid := c.GetUint32("user_id")
+	isDemo := false
+	idParam := c.Param("id")
+
+	orchestrasID, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrOrchestraInvalidID)
+		return
+	}
+
+	conductorProfile, err := ctrl.service.GetOrchestraConductor(uid, uint32(orchestrasID), isDemo)
+	if err != nil {
+		switch err {
+		case apperrors.ErrOrchestraNotFound:
+			responses.FAIL(c, http.StatusNotFound, err)
+		default:
+			responses.FAIL(c, http.StatusInternalServerError, err)
+		}
+		return
+	}
+
+	response := dto.ProfileUserResponse{
+		Message: fmt.Sprintf("Get Conductor for Orchestra %d of UserID %d", orchestrasID, uid),
+		User:    dto.ToUserPublicResponse(conductorProfile),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
+}
+
+// GetOrchestraConductorsAvatar
+// Fetches for the logged user, the conductor avatar (blob) file
+// referenced by the id = orchestra id
+func (ctrl *OrchestraController) GetOrchestraConductorsAvatar(c *gin.Context) {
+	// For the same route we can have different Avatar
+	// This is the reason that we have to avoid to store the picture in the cache !
+	c.Header("Vary", "Authorization")
+	c.Header("Cache-Control", "private, no-store")
+
+	callerID := c.GetUint32("user_id")
+	isDemo := false
+
+	orchestraID, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil || orchestraID == 0 {
+		responses.FAIL(c, http.StatusBadRequest, fmt.Errorf("invalid orchestra id"))
+		return
+	}
+
+	file, err := ctrl.service.ConductorAvatarFile(callerID, uint32(orchestraID), isDemo)
+	if err != nil {
+		if errors.Is(err, apperrors.ErrUserMustBeConductor) {
+			responses.FAIL(c, http.StatusForbidden, err)
+			return
+		}
+		if errors.Is(err, apperrors.ErrOrchestraNotFound) || errors.Is(err, apperrors.ErrUserNotFound) {
+			responses.FAIL(c, http.StatusNotFound, err)
+			return
+		}
+		responses.FAIL(c, http.StatusInternalServerError, err)
+		return
+	}
+
+	c.File(file)
+}
+
+// GetDemoOrchestraConductor returns for any user (logged) belonging to orchestra's id (/:id)
+// the conductor (user) profile information
+func (ctrl *OrchestraController) GetDemoOrchestraConductor(c *gin.Context) {
+	uid := config.IDUserDemo
+	isDemo := true
+	idParam := c.Param("id")
+
+	orchestrasID, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		responses.FAIL(c, http.StatusBadRequest, apperrors.ErrOrchestraInvalidID)
+		return
+	}
+
+	conductorProfile, err := ctrl.service.GetOrchestraConductor(uid, uint32(orchestrasID), isDemo)
+	if err != nil {
+		switch err {
+		case apperrors.ErrOrchestraNotFound:
+			responses.FAIL(c, http.StatusNotFound, err)
+		default:
+			responses.FAIL(c, http.StatusInternalServerError, err)
+		}
+		return
+	}
+
+	response := dto.ProfileUserResponse{
+		Message: fmt.Sprintf("Get Conductor for Orchestra %d of UserID %d", orchestrasID, uid),
+		User:    dto.ToUserPublicResponse(conductorProfile),
+	}
+
+	responses.SUCCESS(c, http.StatusOK, response)
+
+}
+
+func (ctrl *OrchestraController) GetDemoOrchestraConductorsAvatar(c *gin.Context) {
+	c.Header("Vary", "Authorization")
+	c.Header("Cache-Control", "private, no-store")
+	c.Status(http.StatusNoContent)
 }

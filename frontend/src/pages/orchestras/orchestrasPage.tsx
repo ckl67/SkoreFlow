@@ -2,18 +2,28 @@ import { useAuth } from '../../hooks/auth/useAuth';
 import { useOrchestras } from '../../hooks/orchestras/useOrchestras';
 import { useUserOrchestras } from '../../hooks/users/useUserOrchestras';
 
-import OrchestraItem from '../../components/orchestras/OrchestraItem';
+import OrchestraMemberItem from '../../components/orchestras/OrchestraMemberItem';
+import OrchestraConductorItem from '../../components/orchestras/OrchestraConductorItem';
 
 export default function OrchestrasPage() {
   const { user } = useAuth();
   const page = 1;
 
-  const { orchestras: conductorOrchestras } = useOrchestras(page, 'id asc');
-  const { orchestras: userOrchestras } = useUserOrchestras(page, 'id asc');
+  const canConduct = Boolean(user?.canBeConductor);
+
+  const { orchestras: orchestrasLebByConductor } = useOrchestras(
+    canConduct,
+    page,
+    'id asc'
+  );
+  const { orchestras: orchestrasOfWhichUserIsMember } = useUserOrchestras(
+    page,
+    'id asc'
+  );
 
   const displayName = user?.username || 'Demo User';
 
-  if (!conductorOrchestras || !userOrchestras) {
+  if (!orchestrasLebByConductor || !orchestrasOfWhichUserIsMember) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-slate-500">
         Loading orchestras...
@@ -40,18 +50,18 @@ export default function OrchestrasPage() {
             </p>
           </div>
 
-          {conductorOrchestras.length > 0 && (
+          {orchestrasLebByConductor.length > 0 && (
             <span className="inline-flex w-fit items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
-              {conductorOrchestras.length}{' '}
-              {conductorOrchestras.length > 1 ? 'orchestras' : 'orchestra'}
+              {orchestrasLebByConductor.length}{' '}
+              {orchestrasLebByConductor.length > 1 ? 'orchestras' : 'orchestra'}
             </span>
           )}
         </div>
 
-        {conductorOrchestras.length > 0 ? (
+        {orchestrasLebByConductor.length > 0 ? (
           <ul className="space-y-3">
-            {conductorOrchestras.map((orchestra) => (
-              <OrchestraItem
+            {orchestrasLebByConductor.map((orchestra) => (
+              <OrchestraMemberItem
                 key={orchestra.id}
                 orchestra={orchestra}
               />
@@ -76,20 +86,22 @@ export default function OrchestrasPage() {
               belongs to
             </h2>
             <p className="mt-1.5 text-sm text-slate-500">
-              View <b>{userOrchestras.length} </b>
-              {userOrchestras.length > 1 ? 'orchestras' : 'orchestra'} in which
-              you participate as a member.
+              View <b>{orchestrasOfWhichUserIsMember.length} </b>
+              {orchestrasOfWhichUserIsMember.length > 1
+                ? 'orchestras'
+                : 'orchestra'}{' '}
+              in which you participate as a member.
             </p>
           </div>
         </div>
 
-        {userOrchestras.length > 0 ? (
+        {orchestrasOfWhichUserIsMember.length > 0 ? (
           <ul className="space-y-3">
-            {userOrchestras.map((userOrchestra) => (
-              <OrchestraItem
+            {orchestrasOfWhichUserIsMember.map((userOrchestra) => (
+              <OrchestraConductorItem
                 key={userOrchestra.id}
                 orchestra={userOrchestra}
-                showButtonShowMember={false}
+                showButtonShowConductor={true}
               />
             ))}
           </ul>

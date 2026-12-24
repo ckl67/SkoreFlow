@@ -11,6 +11,7 @@ Group=skoreflow
 WorkingDirectory=/opt/skoreflow/microservices/thumbnail
 Environment="PATH=/opt/skoreflow/microservices/thumbnail/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
 
+# Avoid make run which adds an intermediate process between systemd and Gunicorn,
 ExecStart=/opt/skoreflow/microservices/thumbnail/venv/bin/gunicorn my_app.app:app --bind 0.0.0.0:5001
 
 Restart=always

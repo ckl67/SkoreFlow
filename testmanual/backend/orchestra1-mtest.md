@@ -140,6 +140,14 @@ curl -s -G "http://localhost:8080/api/${API_VERSION}/orchestras" \
   --data-urlencode "member_id=14" | jq
 ```
 
+Conductor 2 will recover the Orchestra information with orchestra id = 3
+
+```bash
+curl -sS -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/3" \
+  -H "Authorization: Bearer $TOKEN_CONDUCTOR2" \
+  -H "Accept: application/json" | jq
+```
+
 ## From User perspective
 
 User wants to know in which orchestra he is playing
@@ -163,4 +171,37 @@ curl -s -G "http://localhost:8080/api/${API_VERSION}/demo/me/orchestras" \
 --data-urlencode "page=1" \
 --data-urlencode "limit=20"  | jq
 
+
+curl -s -G "http://localhost:8080/api/${API_VERSION}/demo/me/orchestras?name=super" \
+--data-urlencode "page=1" \
+--data-urlencode "limit=20"  | jq
+
+```
+
+User wants to know the name of the conductor in which orchestra he is playing
+
+```bash
+
+curl -s -G "http://localhost:8080/api/${API_VERSION}/me/orchestras" \
+-H "Authorization: Bearer $TOKEN_FLUTE" \
+--data-urlencode "page=1" \
+--data-urlencode "limit=20"  | jq
+
+# Will return the conductor for id Orchestra = (4,3,2) 3= Jazz Band Budapest :
+
+curl -sS -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/3/conductor" \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: application/json" | jq
+
+curl -sS -X GET "http://localhost:8080/api/${API_VERSION}/orchestras/1/conductor" \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: application/json" | jq
+```
+
+## Test
+
+```bash
+curl -s -X GET "http://localhost:8080/api/${API_VERSION}/orchestras?page=1&limit=20" \
+  -H "Authorization: Bearer $TOKEN_FLUTE" \
+  -H "Accept: application/json" | jq
 ```

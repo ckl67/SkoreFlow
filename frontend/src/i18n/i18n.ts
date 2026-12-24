@@ -7,7 +7,7 @@ export default i18n
   .use(HttpBackend)
   .use(initReactI18next)
   .init({
-    lng: 'fr', // Set the language for the test ('fr', 'en', 'de')
+    lng: 'en', // Set the language for the test ('fr', 'en', 'de')
     fallbackLng: 'en', // Fallback language used if a translation key is missing in the active language
     ns: ['common', 'scores', 'composers', 'legal'], // Declare the list of namespaces
     defaultNS: 'common', //Defines the default namespace used when no namespace is specified.

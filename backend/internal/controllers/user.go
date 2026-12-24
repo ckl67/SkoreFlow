@@ -533,6 +533,12 @@ func (ctrl *UserController) AdminGetAvatar(c *gin.Context) {
 	c.File(file)
 }
 
+// GetUserOrchestrasPage returns all the orchestras in which the authenticated user
+// participates, with optional pagination and name filtering.
+//
+// Example : for demo user this can return
+//   - "Phylarmony of Budapest Demo".
+//   - "Jazz of Strasbourg Demo".
 func (ctrl *UserController) GetUserOrchestrasPage(c *gin.Context) {
 	uid := c.GetUint32("user_id")
 	isDemo := false

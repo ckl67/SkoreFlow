@@ -321,6 +321,49 @@ func (s *OrchestraService) MemberAvatarFile(userID uint32, orchestraID uint32, m
 	return s.paths.ResolveDataRoot(member.Avatar), nil
 }
 
+func (s *OrchestraService) ConductorAvatarFile(userID uint32, orchestraID uint32, isDemo bool) (string, error) {
+	if userID == 0 || orchestraID == 0 {
+		return "", apperrors.ErrOrchestraInvalidID
+	}
+
+	var orchestra models.Orchestra
+	if err := orchestra.FindByID(s.db, orchestraID, isDemo); err != nil {
+		return "", apperrors.ErrOrchestraNotFound
+	}
+
+	var user models.User
+	if err := user.FindByID(s.db, userID); err != nil {
+		return "", apperrors.ErrUserNotFound
+	}
+
+	count, err := orchestra.FindMemberByID(s.db, userID)
+	if err != nil {
+		logger.Orchestra.Error("(ConductorAvatarFile) failed to check userID=%d orchestraID=%d: %v", userID, orchestraID, err)
+		return "", err
+	}
+	if count == 0 {
+		return "", apperrors.ErrOrchestraUserNotBelongingToOrchestra
+	}
+
+	if orchestra.ConductorID == 0 {
+		return "", apperrors.ErrUserNotFound
+	}
+
+	var conductor models.User
+	if err := conductor.FindByID(s.db, orchestra.ConductorID); err != nil {
+		return "", apperrors.ErrUserNotFound
+	}
+
+	if asset, ok := assets.GetDefaultAvatar(conductor.Avatar); ok {
+		logger.User.Debug("(MemberAvatarFile) member.Avatar %s asset=%s", conductor.Avatar, asset)
+		return s.paths.ResolveAssetRoot(asset), nil
+	}
+
+	logger.User.Debug("(MemberAvatarFile) Avatar=%s", conductor.Avatar)
+	return s.paths.ResolveDataRoot(conductor.Avatar), nil
+
+}
+
 // GetOrchestra
 // Retrieves a orchestra by its ID.
 // No authorization required (public access).
@@ -336,4 +379,59 @@ func (s *OrchestraService) GetOrchestra(OrchestraID uint32, isDemo bool) (*model
 	}
 
 	return &orchestra, nil
+}
+
+// GetOrchestraConductor returns for any users belonging to orchestra's id (/:id)
+// the conductor (user) profile information
+func (s *OrchestraService) GetOrchestraConductor(userID uint32, orchestraID uint32, isDemo bool) (*models.User, error) {
+
+	if userID == 0 || orchestraID == 0 {
+		return nil, apperrors.ErrOrchestraInvalidID
+	}
+
+	// Find user
+	user := models.User{}
+	if err := user.FindByID(s.db, userID); err != nil {
+		return nil, apperrors.ErrUserNotFound
+	}
+
+	// Load orchestra
+	orchestra := models.Orchestra{}
+	if err := orchestra.FindByID(s.db, orchestraID, false); err != nil {
+		return nil, apperrors.ErrOrchestraNotFound
+	}
+
+	if orchestra.ConductorID == 0 {
+		return nil, apperrors.ErrUserNotFound
+	}
+	// Conductor ID
+	conductorID := orchestra.ConductorID
+
+	// Verify that user : userID belongs to Orchestra : orchestraID
+	count, err := orchestra.FindMemberByID(s.db, userID)
+	if err != nil {
+		logger.Orchestra.Error("Failed to find user %d in orchestras %d: %v", userID, orchestraID, err)
+		return nil, err
+	}
+
+	if count == 0 {
+		logger.Orchestra.Error("Failed to find user %d in orchestras %d", userID, orchestraID)
+		return nil, apperrors.ErrOrchestraUserNotBelongingToOrchestra
+	}
+	conductor := models.User{}
+	// User has been found in the orchestra
+	if count > 0 {
+		logger.Orchestra.Debug("(GetOrchestraConductor) Requesting user %d, has been found in Orchestra %d", userID, orchestraID)
+
+		// Now we will recover the conductor profile
+		if err := conductor.FindByID(s.db, conductorID); err != nil {
+			return nil, apperrors.ErrUserNotFound
+		}
+
+	} else {
+		logger.Orchestra.Debug("(GetOrchestraConductor) Requesting user %d, has NOT been found in Orchestra %d", userID, orchestraID)
+	}
+
+	return &conductor, nil
+
 }
